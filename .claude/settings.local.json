@@ -97,7 +97,8 @@
       "Bash(curl -X PUT http://localhost:3000/api/products/101 -H \"Content-Type: application/json\" -d '{\"\"\"\"id\"\"\"\":101,\"\"\"\"name\"\"\"\":\"\"\"\"test\"\"\"\",\"\"\"\"usdtPrice\"\"\"\":100,\"\"\"\"originalPrice\"\"\"\":320,\"\"\"\"amount\"\"\"\":21980,\"\"\"\"currency\"\"\"\":\"\"\"\"抖币\"\"\"\",\"\"\"\"categoryId\"\"\"\":1,\"\"\"\"platform\"\"\"\":\"\"\"\"douyin\"\"\"\",\"\"\"\"tag\"\"\"\":null,\"\"\"\"icon\"\"\"\":null,\"\"\"\"iconUrl\"\"\"\":null,\"\"\"\"isDisplayPrice\"\"\"\":true,\"\"\"\"isVisible\"\"\"\":true,\"\"\"\"description\"\"\"\":null,\"\"\"\"images\"\"\"\":[]}')",
       "Bash(curl -X PUT http://localhost:3000/api/products/101 -H \"Content-Type: application/json\" -d '{\"\"id\"\":101,\"\"name\"\":\"\"test\"\",\"\"usdtPrice\"\":100,\"\"originalPrice\"\":320,\"\"amount\"\":21980,\"\"currency\"\":\"\"抖币\"\",\"\"categoryId\"\":1,\"\"platform\"\":\"\"douyin\"\",\"\"tag\"\":null,\"\"icon\"\":null,\"\"iconUrl\"\":null,\"\"isDisplayPrice\"\":true,\"\"isVisible\"\":true,\"\"description\"\":null,\"\"images\"\":[]}')",
       "Bash(taskkill /PID 25196 /F)",
-      "Bash(curl -s http://localhost:3000/api/products/101)"
+      "Bash(curl -s http://localhost:3000/api/products/101)",
+      "Bash(gh repo:*)"
     ]
   }
 }
