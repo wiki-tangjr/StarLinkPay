@@ -2129,76 +2129,72 @@ const startServer = async () => {
         await initConfig('site_tags', defaultTags);
         await initConfig('site_referral_config', { percentage: 20 });
 
+        // Init Categories, Products, Levels from development environment data
+        const initDbData = require('./db-init-data');
+
         // Init Categories
         const catCount = await Category.count();
-        if (catCount === 0) {
-            const createdCats = await Category.bulkCreate([
-                { name: '抖音 (Douyin)', icon: 'music', sortOrder: 1, rating: 4.9, reviewCount: '1000+', soldCount: '10w+', description: '抖音抖币充值', originalPrice: 0, usdtPrice: 0 },
-                { name: '快手 (Kuaishou)', icon: 'video', sortOrder: 2, rating: 4.8, reviewCount: '800+', soldCount: '5w+', description: '快手快币充值', originalPrice: 0, usdtPrice: 0 },
-                { name: '虎牙直播 (Huya)', icon: 'zap', sortOrder: 3, rating: 4.9, reviewCount: '500+', soldCount: '2w+', description: '虎牙直播金豆充值', originalPrice: 0, usdtPrice: 0 },
-                { name: '斗鱼直播 (Douyu)', icon: 'fish', sortOrder: 4, rating: 4.8, reviewCount: '600+', soldCount: '3w+', description: '斗鱼直播鱼丸充值', originalPrice: 0, usdtPrice: 0 },
-                { name: '花椒直播', icon: 'flower', sortOrder: 5, rating: 4.7, reviewCount: '200+', soldCount: '1w+', description: '花椒直播充值', originalPrice: 0, usdtPrice: 0 },
-                { name: 'Bilibili (B站)', icon: 'tv', sortOrder: 6, rating: 4.9, reviewCount: '900+', soldCount: '8w+', description: 'B站充值', originalPrice: 0, usdtPrice: 0 },
-                { name: 'YY直播', icon: 'mic', sortOrder: 7, rating: 4.7, reviewCount: '300+', soldCount: '1w+', description: 'YY直播充值', originalPrice: 0, usdtPrice: 0 },
-                { name: 'CC直播', icon: 'game', sortOrder: 8, rating: 4.8, reviewCount: '100+', soldCount: '5000+', description: 'CC直播充值', originalPrice: 0, usdtPrice: 0 },
-            ]);
-            console.log(`Created ${createdCats.length} default categories.`);
-
-            const douyinId = createdCats[0].id;
-            const kuaishouId = createdCats[1].id;
-            await Product.bulkCreate([
-                { name: '21980 抖币', currency: '抖币', amount: 21980, usdtPrice: 100, originalPrice: 319, categoryId: douyinId, platform: 'douyin', isDisplayPrice: 1, isVisible: 1 },
-                { name: '44960 抖币', currency: '抖币', amount: 44960, usdtPrice: 230, originalPrice: 290, categoryId: douyinId, platform: 'douyin', isDisplayPrice: 0, isVisible: 1 },
-                { name: '67940 抖币', currency: '抖币', amount: 67940, usdtPrice: 411, originalPrice: 520, categoryId: douyinId, platform: 'douyin', isDisplayPrice: 0, isVisible: 1 },
-                { name: '92988 抖币', currency: '抖币', amount: 92988, usdtPrice: 550, originalPrice: 700, categoryId: douyinId, platform: 'douyin', isDisplayPrice: 0, isVisible: 1 },
-                { name: '21980 快币', currency: '快币', amount: 21980, usdtPrice: 115, originalPrice: 1450, categoryId: kuaishouId, platform: 'kuaishou', isDisplayPrice: 1, isVisible: 1 },
-                { name: '44960 快币', currency: '快币', amount: 44960, usdtPrice: 230, originalPrice: 290, categoryId: kuaishouId, platform: 'kuaishou', isDisplayPrice: 0, isVisible: 1 },
-                { name: '67940 快币', currency: '快币', amount: 67940, usdtPrice: 411, originalPrice: 520, categoryId: kuaishouId, platform: 'kuaishou', isDisplayPrice: 0, isVisible: 1 },
-                { name: '92988 快币', currency: '快币', amount: 92988, usdtPrice: 550, originalPrice: 700, categoryId: kuaishouId, platform: 'kuaishou', isDisplayPrice: 0, isVisible: 1 },
-            ]);
-            console.log('Created default products.');
+        if (catCount === 0 && initDbData.categories && initDbData.categories.length > 0) {
+            // Remove id field to let database auto-increment
+            const categoriesToCreate = initDbData.categories.map(cat => {
+                const { id, ...rest } = cat;
+                return rest;
+            });
+            await Category.bulkCreate(categoriesToCreate);
+            console.log(`Created ${categoriesToCreate.length} categories from development data.`);
         }
 
-        // Init Nicknames
+        // Init Products
+        const prodCount = await Product.count();
+        if (prodCount === 0 && initDbData.products && initDbData.products.length > 0) {
+            // Remove id field to let database auto-increment
+            const productsToCreate = initDbData.products.map(prod => {
+                const { id, ...rest } = prod;
+                return rest;
+            });
+            await Product.bulkCreate(productsToCreate);
+            console.log(`Created ${productsToCreate.length} products from development data.`);
+        }
+
+        // Init Levels
+        const levelCount = await Level.count();
+        if (levelCount === 0 && initDbData.levels && initDbData.levels.length > 0) {
+            const levelsToCreate = initDbData.levels.map(level => {
+                const { id, ...rest } = level;
+                return rest;
+            });
+            await Level.bulkCreate(levelsToCreate);
+            console.log(`Created ${levelsToCreate.length} levels from development data.`);
+        }
+
+        // Init Nicknames from development data
         const nickCount = await Nickname.count();
-        if (nickCount === 0) {
-            const names = [
-                '拾光','Kevin','奶油泡芙','Luna','月色真美','Jason','代码搬砖工','归零','Sophie','晚风微凉',
-                'Leo','星河鹭起','梦想家','Bella','快乐的小青蛙','沉星','Allen','孤勇者','半杯薄荷糖','Chloe',
-                '远方不远','落日弥漫的橘','Steven','浅酌','清风徐来','Coco','暴躁小萝莉','此间少年','Ryan','人间不值得',
-                '雾隐','Grace','一只大肥猫','云端漫步','Eric','努力搞钱','不吃香菜','Daisy','墨染','顺其自然',
-                'Fiona','深海里的星星','好运连连','拂晓','Alice','熬夜冠军','夏天的风','Jack','心向往之','随风而行',
-                'Sunny','极简主义','橘子汽水','Jerry','平安喜乐','碎月','Emma','山河入梦','吃不饱的猪','Andy',
-                '保持理智','青灯','Olivia','这里的山路十八弯','逐光','Tom','小鱼干','微醺时刻','Zoe','风继续吹',
-                '惊鸿','David','柠檬精','未来可期','Vicky','云卷云舒','离歌','全村的希望','Peter','温柔半两',
-                '恰好心动','栖迟','Sarah','脆皮大学生','往事随风','春暖花开','断桥','Ivy','摸鱼大师',
-                '眼里有星辰','保持热爱','弦音','Tony','马路杀手','诗和远方','Linda','知足常乐','予安','Michael',
-                '幼儿园扛把子','似水流年','Tina','天道酬勤','烟波','没头脑','Alex','浮光掠影','万事如意','破晓',
-                'Emily','资深咸鱼','岁月静好','大器晚成','寒潭','Betty','快乐喷泉','一叶知秋','Chris','宁静致远',
-                '孤影','智商掉线','Cathy','半城烟沙','厚德载物','潮汐','Daniel','气质这块','纸短情长','顺风顺水',
-                '枯叶','Echo','别理我','南风知我意','平常心','乐多','Frank','我还没醒','浅笑安然','勇往直前',
-                '团子','George','反向走位','醉清风','乘风破浪','啾啾','Helen','我很忙','繁花落尽','执着',
-                'Iris','栗子','搬砖小哥','且听风吟','凯旋','Justin','乖乖','路边摊摊主','烟雨平生','进击的小强',
-                '憨憨','Judy','单身狗粮','孤芳自赏','展翅','闹闹','Ken','我是一颗小豆芽','暮色微凉','超越',
-                '旺仔','Lily','猪突猛进','锦书','奋斗者','Mark','脆脆','躺平人生','离殇','满格',
-                'Nancy','萌酱','半分清醒','寻觅','Oscar','冲鸭','糖醋','绝绝子','守望','锦鲤',
-                'Paul','考拉','这里的空气很清新','清澈','万事顺意','胖虎','Rose','低调的奢华','灵犀','加油站',
-                '泡芙','Sam','奥特曼打怪兽','阡陌','奋斗中','布丁','Taylor','隔壁老王','逍遥','向阳而生',
-                '嘟嘟','Victor','别cue我','琴心','努力鸭','歪歪','Wendy','精神小伙','剑意','追梦人',
-                '甜筒','Yoyo','快乐星球','寒烟','不负韶华','奶茶','Aaron','不高兴','墨韵','向上爬',
-                '果冻','社会摇','舒卷','Bonnie','阳光灿烂','朵朵','帅到掉渣','飞羽','Charles','启航',
-                '糯米','贫民窟女孩','凌云','Doris','破茧成蝶','卷卷','五音不全','沧海','堅強','Edward',
-                '麦兜','这里的风景不错','拾荒者','自律','Flora','哆啦','别看我','寻梦','蜕变','饭团',
-                'Gigi','又是新的一天','卓越','柚子','Henry','带我去旅行','稳赢','仙草','Joy','晚安世界',
-                '巅峰','Kelly','Louis','Mandy','Nick','Owen','Penny','Quinn','Richard','Sherry',
-                'Tiffany','Una','Vivian','William','Xavier','Yvonne','Zack'
-            ];
-            await Nickname.bulkCreate(names.map(name => ({ name })));
-            console.log(`Created ${names.length} default nicknames.`);
+        if (nickCount === 0 && initDbData.nicknames && initDbData.nicknames.length > 0) {
+            const nicknamesToCreate = initDbData.nicknames.map(nick => {
+                const { id, ...rest } = nick;
+                return rest;
+            });
+            await Nickname.bulkCreate(nicknamesToCreate);
+            console.log(`Created ${nicknamesToCreate.length} nicknames from development data.`);
         }
 
-        // Init Tutorials (stored as config)
-        await initConfig('site_tutorials', defaultTutorials);
+        // Init Tutorials (from development data)
+        if (initDbData.tutorials && initDbData.tutorials.length > 0) {
+            await initConfig('site_tutorials', initDbData.tutorials);
+        } else {
+            await initConfig('site_tutorials', defaultTutorials);
+        }
+
+        // Init Configs from development data
+        if (initDbData.configs && initDbData.configs.length > 0) {
+            for (const config of initDbData.configs) {
+                const exists = await Config.findByPk(config.key);
+                if (!exists) {
+                    await Config.create(config);
+                }
+            }
+            console.log(`Initialized ${initDbData.configs.length} configs from development data.`);
+        }
 
         // Start Queue Loop
         startQueueLoop();
