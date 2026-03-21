@@ -1,0 +1,337 @@
+/* iOS Glassmorphism Global Theme - Strict Spec */
+:root {
+  /* Colors - Light Mode (Default) */
+  --glass-bg-color: 255, 255, 255;
+  --glass-opacity: 1; /* Opaque white */
+  --glass-bg: rgba(var(--glass-bg-color), var(--glass-opacity));
+  
+  --glass-border-inner: rgba(0, 0, 0, 0.05);
+  --glass-border-outer: rgba(0, 0, 0, 0.1);
+  
+  --glass-blur-px: 0px; /* No blur */
+  --glass-blur: none;
+  
+  /* Text Contrast */
+  --glass-text-primary: #000000; 
+  --glass-text-secondary: #6e6e73;
+  --glass-text-tertiary: #86868b;
+  
+  /* Accents */
+  --glass-accent: #007AFF;
+  --glass-success: #34C759;
+  --glass-danger: #FF3B30;
+  --glass-warning: #FF9500;
+  --glass-info: #5856D6;
+
+  /* Global Background */
+  --glass-body-bg: #F5F5F7;
+  
+  /* Card/Panel Backgrounds */
+  --glass-card-bg: #FFFFFF;
+  --glass-panel-bg: #FFFFFF;
+  
+  /* Shadows */
+  --glass-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+  --glass-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --glass-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.12);
+}
+
+/* 
+ * Force Light Mode by default.
+ * Only apply Dark Mode if explicitly requested via class or if user preference is ignored.
+ * Currently, we want to force white theme as default.
+ */
+
+/* 
+.dark-mode {
+  --glass-bg-color: 28, 28, 30; 
+  --glass-opacity: 1;
+  
+  --glass-border-inner: rgba(255, 255, 255, 0.08);
+  --glass-border-outer: rgba(255, 255, 255, 0.12);
+  
+  --glass-text-primary: #FFFFFF;
+  --glass-text-secondary: #98989d;
+  --glass-text-tertiary: #636366;
+  
+  --glass-body-bg: #000000;
+  
+  --glass-card-bg: #1C1C1E;
+  --glass-panel-bg: #2C2C2E;
+  
+  --glass-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
+  --glass-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.3);
+  --glass-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.4);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --glass-bg-color: 28, 28, 30; 
+    --glass-opacity: 1;
+    
+    --glass-border-inner: rgba(255, 255, 255, 0.08);
+    --glass-border-outer: rgba(255, 255, 255, 0.12);
+    
+    --glass-text-primary: #FFFFFF;
+    --glass-text-secondary: #98989d;
+    --glass-text-tertiary: #636366;
+    
+    --glass-body-bg: #000000;
+    
+    --glass-card-bg: #1C1C1E;
+    --glass-panel-bg: #2C2C2E;
+    
+    --glass-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
+    --glass-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.3);
+    --glass-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.4);
+  }
+} 
+*/
+
+
+/* High Contrast Mode - Fallback */
+@media (prefers-contrast: more) {
+  :root {
+    --glass-opacity: 1;
+    --glass-blur: none;
+    --glass-bg: #FFFFFF;
+    --glass-border-inner: #000000;
+    --glass-border-outer: transparent;
+  }
+  .dark-mode {
+    --glass-bg: #000000;
+    --glass-border-inner: #FFFFFF;
+  }
+}
+
+/* Utility Class: .glass */
+.glass {
+  background: var(--glass-card-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  
+  box-shadow: 
+    inset 0 0 0 1px var(--glass-border-inner),
+    var(--glass-shadow-md);
+    
+  border-radius: 24px; /* iOS 16 style rounded corners */
+  color: var(--glass-text-primary);
+  border: 1px solid var(--glass-border-outer);
+  
+  /* Performance */
+  will-change: backdrop-filter, transform; 
+  transform: translateZ(0);
+}
+
+.glass-panel {
+  background: var(--glass-panel-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: inset 0 0 0 1px var(--glass-border-inner), var(--glass-shadow-sm);
+  border-radius: 20px;
+  border: 1px solid var(--glass-border-outer);
+  color: var(--glass-text-primary);
+}
+
+/* Base Styles */
+body {
+  background: var(--glass-body-bg);
+  color: var(--glass-text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif;
+  min-height: 100vh;
+  margin: 0;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+/* Buttons */
+.glass-btn {
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: inset 0 0 0 1px var(--glass-border-inner), var(--glass-shadow-sm);
+  color: var(--glass-accent);
+  background: rgba(255, 255, 255, 0.8);
+  border: none;
+  padding: 10px 20px;
+  border-radius: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.25, 0.1, 0.25, 1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 15px;
+}
+.dark-mode .glass-btn {
+  background: rgba(60, 60, 60, 0.4);
+  color: #fff;
+  border: 1px solid var(--glass-border-outer);
+}
+
+.glass-btn:hover {
+  transform: scale(1.02);
+  filter: brightness(1.05);
+  box-shadow: var(--glass-shadow-md);
+  background: rgba(255, 255, 255, 0.9);
+}
+.dark-mode .glass-btn:hover {
+  background: rgba(80, 80, 80, 0.5);
+}
+
+.glass-btn:active {
+  transform: scale(0.96);
+}
+
+.glass-btn-primary {
+  background: var(--glass-accent);
+  color: white;
+  box-shadow: 0 4px 14px rgba(0, 122, 255, 0.4);
+}
+.glass-btn-primary:hover {
+  box-shadow: 0 6px 20px rgba(0, 122, 255, 0.5);
+  transform: translateY(-1px);
+  background: var(--glass-accent); /* Keep accent color */
+  filter: brightness(1.1);
+}
+
+/* Inputs */
+.glass-input {
+  width: 100%;
+  padding: 14px 18px;
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 14px;
+  border: 1px solid var(--glass-border-outer);
+  color: var(--glass-text-primary);
+  font-size: 16px;
+  outline: none;
+  transition: all 0.2s ease;
+}
+.dark-mode .glass-input {
+  background: rgba(0, 0, 0, 0.2);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: var(--glass-text-primary);
+}
+
+.glass-input:focus {
+  background: var(--glass-bg-color);
+  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.2);
+  border-color: var(--glass-accent);
+}
+.dark-mode .glass-input:focus {
+    background: rgba(30, 30, 35, 0.6);
+}
+
+/* Tables */
+.glass-table-container {
+  background: var(--glass-card-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: inset 0 0 0 1px var(--glass-border-inner), var(--glass-shadow-md);
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid var(--glass-border-outer);
+}
+
+.glass-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.glass-table th {
+  background: rgba(0, 0, 0, 0.03);
+  color: var(--glass-text-secondary);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  padding: 16px 20px;
+  text-align: left;
+  border-bottom: 1px solid var(--glass-border-outer);
+}
+.dark-mode .glass-table th {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.glass-table td {
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  color: var(--glass-text-primary);
+  transition: background 0.2s;
+}
+.dark-mode .glass-table td {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.glass-table tr:hover td {
+  background-color: rgba(0, 0, 0, 0.02);
+}
+.dark-mode .glass-table tr:hover td {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 128, 0.3);
+  border-radius: 4px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(128, 128, 128, 0.5);
+}
+
+/* Helper Utilities for Glassmorphism */
+.glass-text-primary { color: var(--glass-text-primary); }
+.glass-text-secondary { color: var(--glass-text-secondary); }
+.glass-text-tertiary { color: var(--glass-text-tertiary); }
+.glass-border { border-color: var(--glass-border-outer); }
+
+/* Animations */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out forwards;
+}
+
+.animate-pulse-slow {
+    animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .5; }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Ensure scale-in animation utility is available */
+.animate-scale-in {
+  animation: scaleIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}

@@ -1,0 +1,197 @@
+@import "tailwindcss";
+@import "./styles/glass.css";
+
+@theme {
+  --animate-fade-in-up: fade-in-up 0.2s ease-out forwards;
+  --animate-slide-down-in: slide-down-in 0.5s ease-out forwards;
+  --animate-progress: progress 2s infinite linear;
+  --animate-spin-slow: spin 3s linear infinite;
+  --animate-page-enter: page-enter 0.4s ease-out forwards;
+  --animate-number-grow: number-grow 1s ease-out forwards;
+  --animate-swing: swing 1s ease-in-out;
+  --animate-pulse-slow: pulse-slow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  
+  @keyframes fade-in-up {
+    0% {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes slide-down-in {
+    0% {
+      opacity: 0;
+      transform: translateY(-20px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes progress {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  @keyframes page-enter {
+    0% { 
+      opacity: 0; 
+      transform: translateY(20px);
+    }
+    100% { 
+      opacity: 1; 
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes number-grow {
+    0% {
+      transform: scale(0.8);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes swing {
+    0%, 100% { transform: rotate(0deg); }
+    20% { transform: rotate(15deg); }
+    40% { transform: rotate(-10deg); }
+    60% { transform: rotate(5deg); }
+    80% { transform: rotate(-5deg); }
+  }
+
+  @keyframes pulse-slow {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  @keyframes wave {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  @keyframes bounce-slow {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-25%); }
+  }
+}
+
+@layer base {
+  body {
+    /* Background handled by glass.css */
+    /* background-color: #0B1121; */
+    /* color: #e5e7eb; */
+  }
+
+  button,
+  [role="button"],
+  input[type="submit"],
+  input[type="button"],
+  input[type="reset"],
+  a {
+    cursor: pointer;
+  }
+}
+
+/* Global Recharts overrides */
+.recharts-wrapper,
+.recharts-surface,
+.recharts-layer,
+.recharts-sector,
+.recharts-legend-item,
+.recharts-tooltip-cursor,
+.recharts-responsive-container,
+.recharts-cartesian-axis-tick {
+  outline: none !important;
+}
+
+.recharts-wrapper:focus,
+.recharts-surface:focus,
+.recharts-layer:focus,
+.recharts-sector:focus,
+.recharts-legend-item:focus,
+.recharts-tooltip-cursor:focus,
+.recharts-responsive-container:focus,
+.recharts-cartesian-axis-tick:focus {
+  outline: none !important;
+}
+
+.recharts-wrapper * {
+  outline: none !important;
+}
+
+@layer utilities {
+  .cursor-pointer {
+    cursor: pointer;
+  }
+
+  .perspective-1000 {
+    perspective: 1000px;
+  }
+  
+  .rotate-y-12 {
+    transform: rotateY(12deg);
+  }
+  
+  .rotate-x-6 {
+    transform: rotateX(6deg);
+  }
+  
+  .rotate-y-0 {
+    transform: rotateY(0deg);
+  }
+  
+  .rotate-x-0 {
+    transform: rotateX(0deg);
+  }
+  
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  .mask-gradient-bottom {
+    mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
+  }
+  
+  .animate-fade-in {
+    animation: fade-in-up 0.2s ease-out forwards;
+  }
+
+  .animate-page-enter {
+    animation: page-enter 0.3s ease-out forwards;
+  }
+  
+  /* Glassmorphism utilities mapped to CSS variables */
+  .glass-panel {
+    background: var(--glass-panel-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    box-shadow: inset 0 0 0 1px var(--glass-border-inner), var(--glass-shadow-sm);
+    border-radius: 20px;
+  }
+  
+  .glass-card {
+    background: var(--glass-card-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    box-shadow: inset 0 0 0 1px var(--glass-border-inner), var(--glass-shadow-md);
+    border-radius: 24px;
+  }
+}
