@@ -1157,7 +1157,15 @@ app.post('/api/auth/register', async (req, res) => {
 app.get('/api/products', async (req, res) => { res.json(await Product.findAll()); });
 app.post('/api/products', async (req, res) => {
     try {
-        const product = await Product.create(req.body);
+        const data = { ...req.body };
+        // 确保价格字段总是整数
+        if (data.usdtPrice !== undefined) {
+            data.usdtPrice = parseInt(data.usdtPrice, 10);
+        }
+        if (data.originalPrice !== undefined) {
+            data.originalPrice = parseInt(data.originalPrice, 10);
+        }
+        const product = await Product.create(data);
         res.json(product);
     } catch (error) {
         console.error('Create product error:', error);
@@ -1178,6 +1186,14 @@ app.put('/api/products/:id', async (req, res) => {
         delete updateData.id;
         delete updateData.createdAt;
         delete updateData.updatedAt;
+
+        // 确保价格字段总是整数
+        if (updateData.usdtPrice !== undefined) {
+            updateData.usdtPrice = parseInt(updateData.usdtPrice, 10);
+        }
+        if (updateData.originalPrice !== undefined) {
+            updateData.originalPrice = parseInt(updateData.originalPrice, 10);
+        }
 
         if (updateData.images && Array.isArray(updateData.images)) {
             updateData.images = JSON.stringify(updateData.images);
