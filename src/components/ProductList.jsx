@@ -136,11 +136,11 @@ const ProductList = ({ onSelectProduct }) => {
   };
 
   return (
-    <div className="bg-transparent py-16 md:py-24 relative" id="products">
+    <div className="bg-transparent py-16 md:py-24 relative overflow-hidden" id="products">
       {/* Background Elements */}
       <div className="absolute top-0 right-0 w-full h-px bg-gradient-to-r from-transparent via-[var(--glass-accent)]/20 to-transparent"></div>
-      
-      <div className="container mx-auto px-4 relative z-10">
+
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-8 relative z-10">
         <div className="flex flex-col items-center mb-12 md:mb-16 text-center">
           <span className="text-[var(--glass-accent)] text-xs md:text-sm font-bold tracking-widest uppercase mb-2">OUR PRODUCTS</span>
           <div className="relative">

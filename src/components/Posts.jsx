@@ -15,7 +15,7 @@ const Posts = () => {
 
   return (
     <div className="py-16 md:py-20" id="tutorial">
-      <div className="container mx-auto px-4">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
         <div className="flex flex-col md:flex-row justify-between items-end mb-8 md:mb-12">
           <div className="text-center md:text-left w-full md:w-auto">
             <span className="text-blue-400 text-xs md:text-sm font-bold tracking-widest uppercase mb-2 block">Tutorials</span>
@@ -26,7 +26,7 @@ const Posts = () => {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 md:gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-6 lg:gap-8">
           {displayPosts.map((post, index) => (
             <Link 
               to={`/tutorial/${post.id}`}

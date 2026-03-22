@@ -30,7 +30,7 @@ const RealTimeFeed = () => {
 
   return (
     <div className="w-full py-6 overflow-hidden relative z-20">
-      <div className="container mx-auto px-4 flex flex-col lg:flex-row items-start lg:items-center gap-6 md:gap-8">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-8 flex flex-col lg:flex-row items-start lg:items-center gap-6 md:gap-8">
         
         {/* 左侧标题区域 */}
         <div className="flex flex-col md:flex-row lg:flex-col space-y-4 md:space-y-0 md:space-x-8 lg:space-x-0 lg:space-y-4 w-full lg:w-auto lg:min-w-[240px] lg:border-r lg:border-[var(--glass-border-outer)] lg:pr-8 items-center lg:items-stretch">
@@ -86,9 +86,9 @@ const RealTimeFeed = () => {
               const isVisible = index < 4; // 只显示前4个
 
               return (
-                <div 
+                <div
                   key={tx.id}
-                  className={`absolute left-0 w-full px-2 transition-all duration-700 ease-in-out ${index === 0 ? 'animate-entry' : ''}`}
+                  className={`absolute left-0 right-0 transition-all duration-700 ease-in-out ${index === 0 ? 'animate-entry' : ''}`}
                   style={{
                     top: `${topPosition + 16}px`, // 加上顶部间距
                     opacity: isVisible ? 1 - (index * 0.25) : 0,
@@ -98,7 +98,7 @@ const RealTimeFeed = () => {
                     visibility: index >= 5 ? 'hidden' : 'visible'
                   }}
                 >
-                  <div className="glass flex items-center justify-between p-4 hover:bg-white/20 transition-all group shadow-lg">
+                  <div className="glass flex items-center justify-between p-3 sm:p-4 hover:bg-white/20 transition-all group shadow-lg mx-2 sm:mx-0">
                     
                     {/* 用户信息 */}
                     <div className="flex items-center space-x-4">

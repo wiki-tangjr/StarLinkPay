@@ -632,7 +632,6 @@ const AdminDashboard = () => {
   const [editingCategory, setEditingCategory] = useState(null);
   const [showAddCategory, setShowAddCategory] = useState(false);
   const [newCategory, setNewCategory] = useState({ name: '', sortOrder: 1, images: [] });
-  const [isUploading, setIsUploading] = useState(false);
 
   // User Management State
 
@@ -1240,51 +1239,6 @@ const AdminDashboard = () => {
       return [];
   };
 
-  const handleProductImageUpload = async (e, isEditing) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    setIsUploading(true);
-    const formData = new FormData();
-    formData.append('image', file);
-    formData.append('uploadType', 'product');
-
-    try {
-        const res = await fetch('/api/upload', {
-            method: 'POST',
-            body: formData
-        });
-        const data = await res.json();
-
-        if (data.url) {
-            console.log('[UPLOAD] Product image uploaded:', data.url);
-            if (isEditing) {
-                const updatedImages = [...(editingProduct?.images || []), data.url];
-                setEditingProduct(prev => ({ ...prev, images: updatedImages }));
-            } else {
-                const updatedImages = [...(newProduct?.images || []), data.url];
-                setNewProduct(prev => ({ ...prev, images: updatedImages }));
-            }
-            toast.success('图片上传成功');
-        } else {
-            throw new Error('Upload failed');
-        }
-    } catch (error) {
-        console.error("Product image upload failed", error);
-        toast.error("图片上传失败，请重试");
-    } finally {
-        setIsUploading(false);
-        e.target.value = '';
-    }
-  };
-
-  const handleRemoveProductImage = (index, isEditing) => {
-      if (isEditing) {
-          setEditingProduct(prev => ({ ...prev, images: (prev.images || []).filter((_, i) => i !== index) }));
-      } else {
-          setNewProduct(prev => ({ ...prev, images: (prev.images || []).filter((_, i) => i !== index) }));
-      }
-  };
 
   // --- Components ---
   // SidebarItem has been moved to top-level
@@ -3145,49 +3099,6 @@ const AdminDashboard = () => {
                       className="glass-input"
                     />
                   </div>
-
-                  <div className="md:col-span-2">
-                    <label className="block text-xs text-[var(--glass-text-secondary)] mb-2">商品图片</label>
-                    <div className="space-y-3">
-                      {/* Image Upload Area */}
-                      <div className="relative border-2 border-dashed border-[var(--glass-border-outer)] rounded-xl p-6 text-center hover:border-blue-500/50 transition-colors cursor-pointer group">
-                        <input 
-                          type="file" 
-                          accept="image/*" 
-                          onChange={(e) => handleProductImageUpload(e, !!editingProduct)}
-                          className="absolute inset-0 opacity-0 cursor-pointer"
-                          disabled={isUploading}
-                        />
-                        <div className="flex flex-col items-center gap-2">
-                          <ImageIcon size={24} className="text-[var(--glass-text-tertiary)] group-hover:text-blue-500 transition-colors" />
-                          <p className="text-xs text-[var(--glass-text-secondary)]">
-                            {isUploading ? '上传中...' : '点击或拖拽上传图片'}
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Image Preview */}
-                      {(editingProduct?.images && editingProduct.images.length > 0) || (newProduct?.images && newProduct.images.length > 0) ? (
-                        <div className="grid grid-cols-3 gap-2">
-                          {(editingProduct?.images || newProduct?.images || []).map((img, idx) => (
-                            <div key={idx} className="relative group">
-                              <img src={img} alt={`Product ${idx}`} className="w-full h-24 object-cover rounded-lg border border-[var(--glass-border-outer)]" />
-                              <button
-                                type="button"
-                                onClick={() => handleRemoveProductImage(idx, !!editingProduct)}
-                                className="absolute top-1 right-1 bg-red-500 text-white p-1 rounded opacity-0 group-hover:opacity-100 transition-opacity"
-                              >
-                                <X size={14} />
-                              </button>
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <p className="text-xs text-[var(--glass-text-tertiary)] text-center py-2">暂无图片</p>
-                      )}
-                    </div>
-                  </div>
-
 
                </div>
 

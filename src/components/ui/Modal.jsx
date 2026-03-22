@@ -28,8 +28,8 @@ const Modal = ({ isOpen, title, message, type = 'info', confirmText = '确认', 
       className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-fade-in"
       onClick={onCancel || onConfirm}
     >
-      <div 
-        className="bg-white w-full max-w-sm md:max-w-md p-6 shadow-2xl transform transition-all animate-slide-up relative overflow-hidden rounded-2xl border border-gray-100"
+      <div
+        className="bg-white w-full max-w-sm md:max-w-md p-6 shadow-2xl transform transition-all animate-slide-up relative overflow-y-auto max-h-[85vh] rounded-2xl border border-gray-100"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Background Decoration */}

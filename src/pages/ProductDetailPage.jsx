@@ -254,7 +254,7 @@ const ProductDetailPage = () => {
     <PageContainer className="font-sans text-[var(--glass-text-primary)] flex flex-col">
       <Navbar />
 
-      <main className="flex-grow container mx-auto px-4 py-12 pt-24">
+      <main className="flex-grow w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-12 pt-24">
         {/* Breadcrumb */}
         <nav className="text-sm text-[var(--glass-text-secondary)] mb-6 flex items-center space-x-2">
             <span className="hover:text-[var(--glass-accent)] cursor-pointer" onClick={() => navigate('/')}>首页</span>

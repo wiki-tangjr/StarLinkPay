@@ -49,7 +49,7 @@ const Navbar = () => {
 
   return (
     <nav className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${scrolled || !isHome ? 'glass rounded-none border-b border-[var(--glass-border-inner)]' : 'bg-transparent border-transparent'}`}>
-      <div className="container mx-auto px-4 h-16 flex justify-between items-center">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-8 h-16 flex justify-between items-center">
         {/* Logo */}
         <Link to="/" className="flex items-center space-x-2 z-50 group">
           <div className="text-xl md:text-2xl font-bold flex items-center tracking-tighter relative">

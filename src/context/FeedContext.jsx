@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 // import PlatformIcon from '../components/PlatformIcon'; // No longer needed here
 import { useConfig } from './ConfigContext';
+import { getAvatarUrl } from '../utils/adminUtils';
 
 const FeedContext = createContext();
 
@@ -115,13 +116,7 @@ export const FeedProvider = ({ children }) => {
   const generateRandomName = () => {
     if (!nicknames || nicknames.length === 0) return 'User_888';
     const name = nicknames[Math.floor(Math.random() * nicknames.length)] || 'User_666';
-    if (name.length > 4) {
-        const start = name.substring(0, 2);
-        const end = name.substring(name.length - 2);
-        return `${start}***${end}`;
-    } else {
-        return `${name.substring(0, 1)}**`;
-    }
+    return name;
   };
 
   const generateTransaction = () => {
@@ -189,11 +184,6 @@ export const FeedProvider = ({ children }) => {
     return Math.max(0, estimatedTotal + fluctuation);
   };
 
-  const seededRandom = (seed) => {
-    let x = Math.sin(seed) * 10000;
-    return x - Math.floor(x);
-  };
-
   // 添加真实用户交易
   const addRealTransaction = (newTx) => {
     setTransactions(prev => {
@@ -204,94 +194,151 @@ export const FeedProvider = ({ children }) => {
     setTotalAmount(prev => prev + (newTx.amountValue || 0));
   };
 
-  // 初始化数据
+  // 初始化数据 - 从数据库加载真实订单
   useEffect(() => {
     // Only initialize if transactions are empty (first load or expired cache)
     if (transactions.length > 0) return;
 
-    setTotalAmount(calculateInitialTotalAmount());
+    // 确保昵称和商品数据已加载
+    if (!nicknames || nicknames.length === 0 || !activeProducts || activeProducts.length === 0) {
+      return;
+    }
 
-    // Use current time with high precision for seed, ensuring different data on every reload
-    const now = new Date();
-    const baseSeed = now.getTime(); // Use milliseconds directly for max entropy
+    const loadRealTransactions = async () => {
+      try {
+        // 从数据库加载最近的成功订单
+        const res = await fetch('/api/feed/recent-orders?limit=3');
+        if (res.ok) {
+          const orders = await res.json();
 
-    const initialData = Array.from({ length: 6 }).map((_, i) => {
-      const itemSeed = baseSeed + i;
-      
-      const randomUserIndex = Math.floor(seededRandom(itemSeed) * nicknames.length);
-      const randomUser = nicknames[randomUserIndex] || 'User_666';
-      let maskedUser = randomUser;
-      if (randomUser.length > 4) {
-          const start = randomUser.substring(0, 2);
-          const end = randomUser.substring(randomUser.length - 2);
-          maskedUser = `${start}***${end}`;
-      } else {
-          maskedUser = `${randomUser.substring(0, 1)}**`;
+          if (Array.isArray(orders) && orders.length > 0) {
+            // 转换真实订单为 Feed 格式
+            const realData = orders.slice(0, 3).map(order => {
+              const user = order.user || {};
+              const product = order.product || {};
+
+              // 获取用户昵称（从昵称库中随机选择）
+              let displayName = nicknames[Math.floor(Math.random() * nicknames.length)];
+
+              // 获取产品信息
+              const productName = product.name || '充值';
+              const productIcon = product.icon || '💎';
+
+              // 获取金额
+              const amount = parseInt(order.amount) || 0;
+              const originalAmount = parseInt(order.originalPrice) || amount;
+
+              // 获取 VIP 等级
+              const vipLevel = user.vipLevel || 'normal';
+
+              // 获取头像
+              const avatar = getAvatarUrl(user.avatar, user.username);
+
+              // 计算时间差
+              const createdAt = new Date(order.createdAt).getTime();
+              const now = Date.now();
+              const diffSeconds = Math.floor((now - createdAt) / 1000);
+              let timeDisplay = '刚刚';
+              if (diffSeconds < 60) {
+                timeDisplay = `${diffSeconds}秒前`;
+              } else if (diffSeconds < 3600) {
+                timeDisplay = `${Math.floor(diffSeconds / 60)}分钟前`;
+              } else {
+                timeDisplay = `${Math.floor(diffSeconds / 3600)}小时前`;
+              }
+
+              return {
+                id: order.id,
+                user: displayName,
+                product: productName,
+                productIcon: productIcon,
+                amount: `${amount} USDT`,
+                amountValue: amount,
+                originalAmount: `${originalAmount} USDT`,
+                avatar: avatar,
+                time: timeDisplay,
+                timestamp: createdAt,
+                vipLevel
+              };
+            });
+
+            // 按时间倒序排列
+            realData.sort((a, b) => b.timestamp - a.timestamp);
+            setTransactions(realData);
+
+            // 计算总金额
+            const total = realData.reduce((sum, tx) => sum + tx.amountValue, 0);
+            setTotalAmount(total);
+            return;
+          }
+        }
+      } catch (e) {
+        console.error('Failed to load real transactions:', e);
       }
 
-      const randomProductIndex = Math.floor(seededRandom(itemSeed + 100) * activeProducts.length);
-      const randomProduct = activeProducts[randomProductIndex] || { name: '抖币充值', icon: '💎' };
+      // 如果加载真实数据失败或没有订单，使用虚假数据作为后备
+      setTotalAmount(calculateInitialTotalAmount());
 
-      // 使用种子随机生成加权金额
-      const r = seededRandom(itemSeed + 200);
-      const weights = Array.isArray(feedConfig?.weights) && feedConfig.weights.length > 0
-        ? feedConfig.weights
-        : [0.3, 0.6, 0.85];
-      let randomAmount = transactionAmounts[0];
-      if (r < weights[0]) randomAmount = transactionAmounts[0];
-      else if (r < weights[1]) randomAmount = transactionAmounts[1];
-      else if (r < weights[2]) randomAmount = transactionAmounts[2];
-      else randomAmount = transactionAmounts[3] || transactionAmounts[transactionAmounts.length - 1];
+      // 生成虚假数据作为后备 - 使用真实的昵称库和商品库
+      const fallbackData = Array.from({ length: 3 }).map((_, i) => {
+        // 从昵称库中随机选择
+        const randomUser = nicknames[Math.floor(Math.random() * nicknames.length)];
 
-      // VIP Logic for Initial Data
-      const vipRand = seededRandom(itemSeed + 500);
-      let vipLevel = 'normal';
-      let discount = 1;
-      if (vipRand > 0.9) {
+        // 从商品库中随机选择
+        const randomProduct = activeProducts[Math.floor(Math.random() * activeProducts.length)];
+
+        // 随机金额 - 使用配置中的金额
+        const randomAmount = transactionAmounts[Math.floor(Math.random() * transactionAmounts.length)];
+
+        // VIP 概率
+        const rand = Math.random();
+        let vipLevel = 'normal';
+        let discount = 1;
+        if (rand > 0.9) {
           vipLevel = 'svip';
           discount = 0.8;
-      } else if (vipRand > 0.6) {
+        } else if (rand > 0.6) {
           vipLevel = 'vip';
           discount = 0.9;
-      }
-      const finalAmountValue = Math.floor(parseInt(randomAmount) * discount);
-      const originalAmountStr = `${randomAmount} USDT`;
+        }
 
-      const randomAvatarSeed = seededRandom(itemSeed + 300).toString(36).substring(7);
-      const avatarUrl = `https://api.dicebear.com/7.x/avataaars/svg?seed=${randomAvatarSeed}&backgroundColor=b6e3f4,c0aede,d1d4f9`;
+        const finalAmount = Math.floor(parseInt(randomAmount) * discount);
 
-      // Random time between 10 seconds and 10 minutes for initial data too
-      const randomSeconds = Math.floor(seededRandom(itemSeed + 400) * (600 - 10 + 1)) + 10;
-      let timeDisplay = '';
-      if (randomSeconds < 60) {
+        // 随机时间
+        const randomSeconds = Math.floor(Math.random() * 600) + 10;
+        const timestamp = Date.now() - (randomSeconds * 1000);
+
+        let timeDisplay = '刚刚';
+        if (randomSeconds < 60) {
           timeDisplay = `${randomSeconds}秒前`;
-      } else {
+        } else {
           timeDisplay = `${Math.floor(randomSeconds / 60)}分钟前`;
-      }
-      
-      const itemTimestamp = Date.now() - (randomSeconds * 1000);
+        }
 
-      return {
-        id: itemTimestamp, 
-        user: maskedUser,
-        product: randomProduct.name || '抖币充值',
-        productIcon: randomProduct.icon || '💎',
-        amount: `${finalAmountValue} USDT`,
-        amountValue: finalAmountValue,
-        originalAmount: originalAmountStr,
-        // iconColor: randomProduct.color,
-        avatar: avatarUrl,     
-        time: timeDisplay,
-        timestamp: itemTimestamp,
-        vipLevel
-      };
-    });
-    
-    // Sort transactions properly - convert time string to number for comparison
-    initialData.sort((a, b) => b.timestamp - a.timestamp);
-    
-    setTransactions(initialData);
-  }, [nicknames, activeProducts]);
+        const randomSeed = Math.random().toString(36).substring(7);
+        const avatar = `https://api.dicebear.com/7.x/avataaars/svg?seed=${randomSeed}&backgroundColor=b6e3f4,c0aede,d1d4f9`;
+
+        return {
+          id: `fallback-${i}-${Date.now()}`,
+          user: randomUser,
+          product: randomProduct.name || '充值',
+          productIcon: randomProduct.icon || '💎',
+          amount: `${finalAmount} USDT`,
+          amountValue: finalAmount,
+          originalAmount: `${randomAmount} USDT`,
+          avatar: avatar,
+          time: timeDisplay,
+          timestamp: timestamp,
+          vipLevel
+        };
+      });
+
+      fallbackData.sort((a, b) => b.timestamp - a.timestamp);
+      setTransactions(fallbackData);
+    };
+
+    loadRealTransactions();
+  }, [nicknames, activeProducts, transactionAmounts]);
 
   // 定时生成新数据
   useEffect(() => {

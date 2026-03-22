@@ -561,6 +561,28 @@ app.get('/api/agent/:id/dashboard-data', authenticateToken, async (req, res) => 
     }
 });
 
+// Public API: Get recent successful orders for Feed display
+app.get('/api/feed/recent-orders', async (req, res) => {
+    try {
+        const limit = parseInt(req.query.limit) || 3;
+
+        // Get recent successful orders
+        const orders = await Order.findAll({
+            where: { status: 'success' },
+            include: [
+                { model: User, attributes: ['id', 'username', 'avatar', 'vipLevel'] },
+                { model: Product, attributes: ['name', 'icon'] }
+            ],
+            order: [['createdAt', 'DESC']],
+            limit: limit
+        });
+
+        res.json(orders);
+    } catch (e) {
+        res.status(500).json({ error: e.message });
+    }
+});
+
 // REFACTOR: GET /api/orders (Unified)
 app.get('/api/orders', authenticateToken, async (req, res) => {
     try {
@@ -1786,7 +1808,8 @@ app.get('/api/config/batch/:keys', async (req, res) => {
             'site_tags': defaultTags,
             'site_tutorials': defaultTutorials,
             'queue_config': defaultQueueConfig,
-            'site_admin_path': defaultAdminPath
+            'site_admin_path': defaultAdminPath,
+            'site_agent_applications': []
         };
 
         for (const key of keys) {
@@ -1847,7 +1870,8 @@ app.get('/api/config/:key', async (req, res) => {
             'site_tags': defaultTags,
             'site_tutorials': defaultTutorials,
             'queue_config': defaultQueueConfig,
-            'site_admin_path': defaultAdminPath
+            'site_admin_path': defaultAdminPath,
+            'site_agent_applications': []
         };
 
         // Check cache
