@@ -1181,10 +1181,10 @@ const UserDashboard = () => {
                 </div>
 
                 {/* 核心数据卡片区 */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                   
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 auto-rows-fr">
+
                    {/* 左侧：资产信息 (占1列) */}
-                   <div className="ios-glass-card p-6 relative overflow-hidden flex flex-col justify-between group hover:border-[var(--ios-accent)]/30 transition-colors">
+                   <div className="ios-glass-card p-6 relative overflow-hidden flex flex-col justify-between group hover:border-[var(--ios-accent)]/30 transition-colors h-full">
                       <div className="grid grid-cols-2 gap-4">
                          {/* 账户余额 */}
                          <div className="bg-[var(--ios-accent)]/5 rounded-2xl p-4 border border-[var(--ios-accent)]/10 hover:bg-[var(--ios-accent)]/10 transition-colors">
@@ -1359,7 +1359,7 @@ const UserDashboard = () => {
                    )}
 
                    {/* 右侧：VIP 状态 (占1列) */}
-                   <div className={`ios-glass-card p-6 relative overflow-hidden flex flex-col justify-between group transition-all duration-300 shadow-md hover:shadow-xl
+                   <div className={`ios-glass-card p-6 relative overflow-hidden flex flex-col justify-between group transition-all duration-300 shadow-md hover:shadow-xl h-full
                       ${user.vipLevel === 'svip' 
                          ? 'bg-gradient-to-br from-purple-900/30 to-indigo-900/30 border-purple-500/40 hover:border-purple-500/60' 
                          : user.vipLevel === 'vip' 
@@ -1385,7 +1385,7 @@ const UserDashboard = () => {
                            <VipBadge level={user.vipLevel} />
                         </div>
                          
-                         <h3 className={`text-lg font-bold mb-2 ${user.vipLevel === 'svip' ? 'text-purple-600' : user.vipLevel === 'vip' ? 'text-amber-600' : 'text-[var(--ios-text-primary)]'}`}>
+                         <h3 className={`text-2xl font-bold mb-2 text-blue-500`}>
                            {user.vipLevel === 'svip' ? '尊享 SVIP 特权' : user.vipLevel === 'vip' ? '尊享 VIP 特权' : '升级解锁特权'}
                          </h3>
                          

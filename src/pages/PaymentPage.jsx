@@ -614,14 +614,14 @@ const PaymentPage = () => {
                                         <label className="block text-sm font-medium text-[var(--glass-text-primary)]">
                                             {category} 账号/ID <span className="text-red-500">*</span>
                                         </label>
-                                        <input 
-                                            type="text" 
+                                        <input
+                                            type="text"
                                             value={accountIds[category] || ''}
                                             onChange={(e) => {
                                                 setAccountIds(prev => ({...prev, [category]: e.target.value}));
                                                 setError('');
                                             }}
-                                            className={`glass-input w-full p-4 text-[var(--glass-text-primary)] placeholder-[var(--glass-text-secondary)] ${error && !accountIds[category] ? '!border-red-500' : ''}`}
+                                            className={`w-full p-4 rounded-lg bg-white/50 border border-slate-200 focus:border-blue-500 focus:outline-none shadow-sm text-[var(--glass-text-primary)] placeholder-[var(--glass-text-secondary)] transition-all ${error && !accountIds[category] ? '!border-red-500' : ''}`}
                                             placeholder={`请输入您的 ${category} 充值账号`}
                                         />
                                     </div>
@@ -731,7 +731,7 @@ const PaymentPage = () => {
                             <div className="h-px bg-[var(--glass-border-inner)] my-2"></div>
                             <div className="flex justify-between items-center">
                                 <span className="text-base font-bold text-[var(--glass-text-primary)]">应付金额</span>
-                                <span className="text-xl font-bold text-blue-400">{(isUpgrade && upgradeData ? upgradeData.finalPrice : finalTotal)} <span className="text-xs font-normal text-[var(--glass-text-secondary)]">USDT</span></span>
+                                <span className="text-3xl font-black text-blue-600">{(isUpgrade && upgradeData ? upgradeData.finalPrice : finalTotal)} <span className="text-xs font-normal text-[var(--glass-text-secondary)]">USDT</span></span>
                             </div>
                         </div>
 

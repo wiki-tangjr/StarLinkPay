@@ -126,7 +126,7 @@ const Banner = () => {
             {bannerConfig.tag}
           </div>
           
-          <h1 className="text-4xl sm:text-5xl lg:text-7xl font-black text-[var(--glass-text-primary)] leading-tight mb-6 tracking-tight animate-fade-in-up delay-100">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[var(--glass-text-primary)] leading-tight mb-6 tracking-tight animate-fade-in-up delay-100">
             {bannerConfig.title1} <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-blue-500">{bannerConfig.title2}</span>
           </h1>

@@ -497,21 +497,21 @@ const ProductDetailPage = () => {
 
             {/* Actions */}
             <div className="pt-6 flex flex-col sm:flex-row gap-4">
-                <button 
+                <button
                     onClick={handleBuyNow}
                     disabled={!selectedProduct}
-                    className={`flex-1 py-4 px-6 rounded-xl font-bold text-lg shadow-lg flex items-center justify-center space-x-2 transition-all ${
-                        selectedProduct 
-                        ? 'glass-btn-primary hover:scale-[1.02] active:scale-[0.98]' 
+                    className={`flex-1 py-4 px-6 rounded-xl font-bold text-lg shadow-lg shadow-blue-500/20 flex items-center justify-center space-x-2 transition-all ${
+                        selectedProduct
+                        ? 'glass-btn-primary hover:scale-[1.02] active:scale-[0.98]'
                         : 'glass opacity-50 cursor-not-allowed text-[var(--glass-text-secondary)]'
                     }`}
                 >
                     <CreditCard size={20} />
-                    <span>立即购买 (USDT)</span>
+                    <span>极速充值 (USDT)</span>
                 </button>
-                <button 
+                <button
                     onClick={handleAddToCart}
-                    className="flex-1 glass-btn py-4 px-6 text-lg justify-center"
+                    className="flex-1 py-4 px-6 text-lg justify-center rounded-xl font-bold border-2 border-blue-500 text-blue-500 bg-transparent hover:bg-blue-500/10 transition-all"
                 >
                     <ShoppingBag size={20} />
                     <span>加入购物车</span>
