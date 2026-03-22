@@ -9,6 +9,21 @@ export const useFeed = () => {
   return useContext(FeedContext);
 };
 
+// 打码函数 - 隐藏用户名中间部分
+const maskUsername = (username) => {
+  if (!username || username.length === 0) return '***';
+  if (username.length === 1) return '*';
+  if (username.length === 2) return username[0] + '*';
+
+  // 对于长度 >= 3 的用户名，显示首尾，中间用 * 代替
+  const start = username.substring(0, 1);
+  const end = username.substring(username.length - 1);
+  const middleLength = username.length - 2;
+  const middle = '*'.repeat(Math.min(middleLength, 2)); // 最多显示2个*
+
+  return start + middle + end;
+};
+
 export const FeedProvider = ({ children }) => {
   const { feedConfig, categories } = useConfig();
   // Restore localStorage persistence for transactions
@@ -114,9 +129,9 @@ export const FeedProvider = ({ children }) => {
 
   // 生成随机昵称
   const generateRandomName = () => {
-    if (!nicknames || nicknames.length === 0) return 'User_888';
-    const name = nicknames[Math.floor(Math.random() * nicknames.length)] || 'User_666';
-    return name;
+    if (!nicknames || nicknames.length === 0) return 'U**8';
+    const name = nicknames[Math.floor(Math.random() * nicknames.length)] || 'U**6';
+    return maskUsername(name);
   };
 
   const generateTransaction = () => {
@@ -217,8 +232,9 @@ export const FeedProvider = ({ children }) => {
               const user = order.user || {};
               const product = order.product || {};
 
-              // 获取用户昵称（从昵称库中随机选择）
+              // 获取用户昵称（从昵称库中随机选择，然后打码）
               let displayName = nicknames[Math.floor(Math.random() * nicknames.length)];
+              displayName = maskUsername(displayName);
 
               // 获取产品信息
               const productName = product.name || '充值';
@@ -281,8 +297,9 @@ export const FeedProvider = ({ children }) => {
 
       // 生成虚假数据作为后备 - 使用真实的昵称库和商品库
       const fallbackData = Array.from({ length: 3 }).map((_, i) => {
-        // 从昵称库中随机选择
-        const randomUser = nicknames[Math.floor(Math.random() * nicknames.length)];
+        // 从昵称库中随机选择，然后打码
+        let randomUser = nicknames[Math.floor(Math.random() * nicknames.length)];
+        randomUser = maskUsername(randomUser);
 
         // 从商品库中随机选择
         const randomProduct = activeProducts[Math.floor(Math.random() * activeProducts.length)];

@@ -632,6 +632,7 @@ const AdminDashboard = () => {
   const [editingCategory, setEditingCategory] = useState(null);
   const [showAddCategory, setShowAddCategory] = useState(false);
   const [newCategory, setNewCategory] = useState({ name: '', sortOrder: 1, images: [] });
+  const [isUploading, setIsUploading] = useState(false);
 
   // User Management State
 
