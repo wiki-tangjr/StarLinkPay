@@ -1966,6 +1966,19 @@ app.post('/api/agent/:id/config/:key', authenticateToken, async (req, res) => {
 });
 
 // ===== Nickname Management APIs =====
+// Get all nicknames for Feed (public endpoint)
+app.get('/api/feed/nicknames', async (req, res) => {
+    try {
+        const nicknames = await Nickname.findAll({
+            attributes: ['name'],
+            order: [['id', 'ASC']]
+        });
+        res.json(nicknames.map(n => n.name));
+    } catch (e) {
+        res.status(500).json({ error: e.message });
+    }
+});
+
 // Get all nicknames
 app.get('/api/nicknames', authenticateToken, requireAdmin, async (req, res) => {
     try {

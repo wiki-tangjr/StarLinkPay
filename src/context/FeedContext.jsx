@@ -47,10 +47,30 @@ export const FeedProvider = ({ children }) => {
 
   const isHovered = useRef(false);
 
-  // 网名库 - 混合中英文
-  const nicknames = Array.isArray(feedConfig?.nicknames) && feedConfig.nicknames.length > 0
-    ? feedConfig.nicknames
-    : ['User_888', 'User_666', 'Alice', 'Bob', 'Chen', 'David'];
+  // 网名库 - 从数据库获取
+  const [nicknames, setNicknames] = useState([]);
+
+  // 加载昵称列表
+  useEffect(() => {
+    const loadNicknames = async () => {
+      try {
+        const res = await fetch('/api/feed/nicknames');
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            setNicknames(data);
+          } else {
+            // 使用默认昵称
+            setNicknames(['User_888', 'User_666', 'Alice', 'Bob', 'Chen', 'David']);
+          }
+        }
+      } catch (e) {
+        console.error('Failed to load nicknames:', e);
+        setNicknames(['User_888', 'User_666', 'Alice', 'Bob', 'Chen', 'David']);
+      }
+    };
+    loadNicknames();
+  }, []);
 
   // 充值档位 - 对应网站的 USDT 档位 (from config or default)
   const transactionAmounts = Array.isArray(feedConfig?.amounts) && feedConfig.amounts.length > 0
@@ -271,7 +291,7 @@ export const FeedProvider = ({ children }) => {
     initialData.sort((a, b) => b.timestamp - a.timestamp);
     
     setTransactions(initialData);
-  }, []);
+  }, [nicknames, activeProducts]);
 
   // 定时生成新数据
   useEffect(() => {
