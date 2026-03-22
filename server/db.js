@@ -254,17 +254,17 @@ const User = sequelize.define('users', { // [MODIFIED] Force lowercase 'users'
 
 // 3. RechargeOrders (充值审核单)
 const RechargeOrder = sequelize.define('rechargeorders', { // [MODIFIED] Force lowercase
-    id: { type: DataTypes.STRING, primaryKey: true }, 
+    id: { type: DataTypes.STRING, primaryKey: true },
     userId: { type: DataTypes.INTEGER, allowNull: false },
     amount: { type: DataTypes.DECIMAL(16, 4), allowNull: false },
-    txid: { type: DataTypes.STRING(191), unique: true, allowNull: true }, 
+    txid: { type: DataTypes.STRING(191), unique: true, allowNull: true },
     proof_img: { type: DataTypes.TEXT, allowNull: true },
     completionScreenshot: { type: DataTypes.TEXT, allowNull: true }, // Admin proof
     status: { type: DataTypes.ENUM('pending', 'review', 'success', 'rejected'), defaultValue: 'pending' },
-    is_real: { type: DataTypes.BOOLEAN, defaultValue: true }, 
+    is_real: { type: DataTypes.BOOLEAN, defaultValue: true },
     rejection_reason: { type: DataTypes.STRING, allowNull: true },
-    created_at: { type: DataTypes.DATE, defaultValue: DataTypes.NOW }
-});
+    createdAt: { type: DataTypes.DATE, defaultValue: DataTypes.NOW, field: 'created_at' }
+}, { timestamps: false });
 
 // 4. ConsumeOrders (消费/上分订单 - Maps to 'Orders' table)
 const Order = sequelize.define('orders', { // [MODIFIED] Force lowercase

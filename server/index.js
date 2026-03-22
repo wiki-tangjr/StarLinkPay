@@ -568,13 +568,17 @@ app.get('/api/orders', authenticateToken, async (req, res) => {
         
         // Normalize and merge
         const combined = [
-            ...recharges.map(r => ({ 
-                ...r.toJSON(), 
-                type: 'recharge', 
-                productName: '在线充值余额', // Frontend display
-                productId: 'recharge-balance',
-                paymentScreenshot: r.proof_img // Map proof_img to paymentScreenshot
-            })),
+            ...recharges.map(r => {
+                const rj = r.toJSON();
+                return {
+                    ...rj,
+                    type: 'recharge',
+                    productName: '在线充值余额', // Frontend display
+                    productId: 'recharge-balance',
+                    paymentScreenshot: rj.proof_img, // Map proof_img to paymentScreenshot
+                    createdAt: rj.createdAt || rj.created_at // Normalize field name
+                };
+            }),
             ...consumes.map(c => ({ 
                 ...c.toJSON(), 
                 type: 'consume' 
@@ -650,7 +654,8 @@ app.post('/api/orders', authenticateToken, async (req, res) => {
             // Telegram Notification
             sendTelegramNotification(`🔔 <b>新充值订单</b>\nUID: ${userId}\n金额: ${finalAmount} USDT\n订单号: ${newOrderId}`);
             
-            return res.status(201).json({ success: true, order: { ...order.toJSON(), type: 'recharge' } });
+            const orderJson = order.toJSON();
+            return res.status(201).json({ success: true, order: { ...orderJson, type: 'recharge', createdAt: orderJson.createdAt || orderJson.created_at } });
         } else {
             // --- CONSUME ORDER ---
             // 1. Balance Check & Lock
