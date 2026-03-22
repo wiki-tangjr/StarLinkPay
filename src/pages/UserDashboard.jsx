@@ -168,7 +168,7 @@ const UserDashboard = () => {
   const displayNetwork = displayWallet.network || 'TRC20';
 
   const effectiveConfig = getEffectiveConfig(user?.id);
-  const { toast, showAlert } = useUI();
+  const { toast, showAlert, showConfirm } = useUI();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useState(new URLSearchParams(location.search));
@@ -323,60 +323,48 @@ const UserDashboard = () => {
       
       // Basic TRC20 address validation (starts with T, length 34)
       if (!withdrawAddress.startsWith('T') || withdrawAddress.length !== 34) {
-          if (!window.confirm('检测到提现地址可能格式不正确（通常以T开头，长度34位），确认要继续吗？')) {
-              return;
-          }
+          const ok = await showConfirm('检测到提现地址可能格式不正确（通常以T开头，长度34位），确认要继续吗？', '地址格式提醒', 'warning');
+          if (!ok) return;
       }
 
       setIsSubmittingWithdraw(true);
 
       try {
-          // 1. Create Withdrawal Record
-          const withdrawals = JSON.parse(localStorage.getItem('site_withdrawals_db') || '[]');
-          const newWithdrawal = {
-              id: Date.now(),
-              userId: user.id,
-              username: user.username,
-              amount: amount,
-              status: 'pending',
-              method: 'USDT',
-              address: withdrawAddress,
-              type: 'user', // Distinguish from agent
-              createdAt: new Date().toISOString()
-          };
-          withdrawals.unshift(newWithdrawal);
-          localStorage.setItem('site_withdrawals_db', JSON.stringify(withdrawals));
-
-          // 2. Update User Balance (Deduct Balance, Add to Frozen)
-          // We need to read fresh DB to avoid conflicts
-          const usersDb = JSON.parse(localStorage.getItem('site_users_db') || '[]');
-          const userIndex = usersDb.findIndex(u => u.id === user.id);
-          
-          if (userIndex !== -1) {
-              const currentUser = usersDb[userIndex];
-              currentUser.balance = parseFloat((currentUser.balance - amount).toFixed(2));
-              
-              // Safe add to frozen
-              const currentFrozen = parseFloat(currentUser.frozenBalance || 0);
-              currentUser.frozenBalance = parseFloat((currentFrozen + amount).toFixed(2));
-              
-              usersDb[userIndex] = currentUser;
-              localStorage.setItem('site_users_db', JSON.stringify(usersDb));
-              
-              // Update Session
-              await updateProfile({ 
-                  balance: currentUser.balance,
-                  frozenBalance: currentUser.frozenBalance
-              });
+          // 获取认证令牌
+          const token = getCookie('site_auth_token');
+          if (!token) {
+              throw new Error('未登录');
           }
+
+          // 发送到后端
+          const res = await fetch('/api/withdraw', {
+              method: 'POST',
+              headers: {
+                  'Content-Type': 'application/json',
+                  'Authorization': `Bearer ${token}`
+              },
+              body: JSON.stringify({
+                  amount: amount,
+                  address: withdrawAddress,
+                  network: 'TRC20'
+              })
+          });
+
+          if (!res.ok) {
+              const error = await res.json();
+              throw new Error(error.error || 'Failed to submit withdrawal');
+          }
+
+          const withdrawal = await res.json();
+          console.log('[WITHDRAW] Withdrawal created:', withdrawal);
 
           toast.success('提现申请已提交，请等待管理员审核');
           setIsWithdrawModalOpen(false);
           setWithdrawAmount('');
           setWithdrawAddress('');
-          
-          // Force reload to update UI
-          window.dispatchEvent(new Event('storage'));
+
+          // 刷新用户信息
+          await loadUserProfile();
 
       } catch (error) {
           console.error("Withdrawal error", error);
@@ -955,7 +943,7 @@ const UserDashboard = () => {
     <PageContainer className="bg-[var(--ios-bg-gradient)] text-[var(--ios-text-primary)] font-sans flex flex-col min-h-screen transition-colors duration-300">
       <Navbar />
       
-      <div className="flex-1 container mx-auto px-4 py-8 mt-20">
+      <div className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-8 mt-20">
         
         <div className="flex flex-col lg:flex-row gap-8">
           
@@ -978,7 +966,23 @@ const UserDashboard = () => {
                   <span 
                     className="text-xs text-[var(--ios-text-secondary)] bg-white/20 px-2 py-0.5 rounded cursor-pointer hover:bg-white/30 hover:text-[var(--ios-text-primary)] transition-colors"
                     onClick={() => {
-                        navigator.clipboard.writeText(user.referralCode);
+                        if (navigator.clipboard && navigator.clipboard.writeText) {
+                          navigator.clipboard.writeText(user.referralCode).catch(() => {
+                            const el = document.createElement('textarea');
+                            el.value = user.referralCode;
+                            document.body.appendChild(el);
+                            el.select();
+                            document.execCommand('copy');
+                            document.body.removeChild(el);
+                          });
+                        } else {
+                          const el = document.createElement('textarea');
+                          el.value = user.referralCode;
+                          document.body.appendChild(el);
+                          el.select();
+                          document.execCommand('copy');
+                          document.body.removeChild(el);
+                        }
                         toast.success('邀请码已复制');
                     }}
                     title="点击复制邀请码"
@@ -1261,102 +1265,7 @@ const UserDashboard = () => {
                       </div>
                    </div>
 
-                   {/* Withdrawal Modal */}
-                   {isWithdrawModalOpen && (
-                        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-fade-in" onMouseDown={(e) => { if (e.target === e.currentTarget) setIsWithdrawModalOpen(false); }}>
-                            <div className="bg-white border border-gray-100 rounded-2xl p-6 w-full max-w-md shadow-2xl animate-scale-in" onClick={(e) => e.stopPropagation()}>
-                                <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
-                                    <h3 className="text-xl font-bold text-[var(--ios-text-primary)] flex items-center gap-2">
-                                        <Wallet size={24} className="text-[var(--ios-accent)]" />
-                                        申请提现
-                                    </h3>
-                                    <button 
-                                        onClick={() => setIsWithdrawModalOpen(false)}
-                                        className="p-1.5 rounded-lg hover:bg-[var(--ios-card-border)] text-[var(--ios-text-secondary)] transition-colors"
-                                    >
-                                        <XCircle size={24} />
-                                    </button>
-                                </div>
-                                
-                                <form onSubmit={handleWithdrawSubmit} className="space-y-6">
-                                    <div className="bg-[var(--ios-warning)]/10 border border-[var(--ios-warning)]/20 rounded-xl p-4 flex gap-3 items-start">
-                                        <AlertCircle size={20} className="text-[var(--ios-warning)] shrink-0 mt-0.5" />
-                                        <p className="text-sm text-[var(--ios-warning)] leading-relaxed">
-                                            请务必正确填写您的 <strong>TRC20-USDT</strong> 钱包地址。
-                                            <br/>
-                                            如因地址填写错误导致资金丢失，平台概不负责。
-                                        </p>
-                                    </div>
-
-                                    <div>
-                                        <div className="flex justify-between items-center mb-2">
-                                            <label className="block text-sm font-bold text-[var(--ios-text-primary)]">提现金额 (USDT)</label>
-                                            <span className="text-xs text-red-500 font-bold bg-red-500/10 px-2 py-1 rounded-lg border border-red-500/20 flex items-center gap-1">
-                                                <AlertCircle size={12} />
-                                                最低提现: 300 USDT
-                                            </span>
-                                        </div>
-                                        <div className="relative">
-                                            <input 
-                                                type="number" 
-                                                value={withdrawAmount}
-                                                onChange={(e) => setWithdrawAmount(e.target.value)}
-                                                placeholder={`当前余额: ${(parseFloat(user.balance) || 0).toFixed(2)}`}
-                                                min={usdtConfig?.minWithdrawal || 100}
-                                                step="0.01"
-                                                className="ios-input !pl-4 !pr-24 font-mono text-lg h-12"
-                                                required
-                                            />
-                                            <button 
-                                                type="button"
-                                                onClick={() => setWithdrawAmount((user.balance || 0).toString())}
-                                                className="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-bold text-[var(--ios-accent)] bg-[var(--ios-accent)]/10 px-3 py-1.5 rounded-lg hover:bg-[var(--ios-accent)]/20 transition-colors"
-                                            >
-                                                全部提现
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-sm font-bold text-[var(--ios-text-primary)] mb-2">
-                                            TRC20 提现地址
-                                            <span className="text-xs font-normal text-[var(--ios-text-secondary)] ml-2 opacity-80">
-                                                (请务必确认网络为 TRC20)
-                                            </span>
-                                        </label>
-                                        <input 
-                                            type="text" 
-                                            value={withdrawAddress}
-                                            onChange={(e) => setWithdrawAddress(e.target.value)}
-                                            placeholder="请粘贴您的 USDT-TRC20 钱包地址"
-                                            className="ios-input font-mono text-base h-12"
-                                            required
-                                        />
-                                    </div>
-
-                                    <div className="pt-2">
-                                        <button 
-                                            type="submit" 
-                                            disabled={isSubmittingWithdraw || (parseFloat(user.balance) || 0) <= 0}
-                                            className="ios-btn ios-btn-primary w-full py-3 shadow-lg flex items-center justify-center gap-2"
-                                        >
-                                            {isSubmittingWithdraw ? (
-                                                <>
-                                                    <Loader2 size={18} className="animate-spin" />
-                                                    提交中...
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <CheckCircle size={18} />
-                                                    确认提现
-                                                </>
-                                            )}
-                                        </button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                   )}
+                   {/* Withdrawal Modal moved to root level */}
 
                    {/* 右侧：VIP 状态 (占1列) */}
                    <div className={`ios-glass-card p-6 relative overflow-hidden flex flex-col justify-between group transition-all duration-300 shadow-md hover:shadow-xl h-full
@@ -3360,6 +3269,52 @@ const UserDashboard = () => {
         title={cancelType === 'all' ? '清空所有排单' : '取消订单'}
         message={cancelType === 'all' ? '确定要一键清空所有正在排队的订单吗？此操作将取消所有处理中的订单。' : '确定要取消该订单吗？此操作无法撤销。'}
       />
+
+      {/* Withdrawal Modal - Root Level */}
+      {isWithdrawModalOpen && (
+        <div className="fixed inset-0 z-[500] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-fade-in" onMouseDown={(e) => { if (e.target === e.currentTarget) setIsWithdrawModalOpen(false); }}>
+          <div className="bg-white border border-gray-100 rounded-2xl p-6 w-full max-w-md shadow-2xl animate-scale-in overflow-y-auto max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
+              <h3 className="text-xl font-bold text-[var(--ios-text-primary)] flex items-center gap-2">
+                <Wallet size={24} className="text-[var(--ios-accent)]" />
+                申请提现
+              </h3>
+              <button onClick={() => setIsWithdrawModalOpen(false)} className="p-1.5 rounded-lg hover:bg-[var(--ios-card-border)] text-[var(--ios-text-secondary)] transition-colors">
+                <XCircle size={24} />
+              </button>
+            </div>
+            <form onSubmit={handleWithdrawSubmit} className="space-y-6">
+              <div className="bg-[var(--ios-warning)]/10 border border-[var(--ios-warning)]/20 rounded-xl p-4 flex gap-3 items-start">
+                <AlertCircle size={20} className="text-[var(--ios-warning)] shrink-0 mt-0.5" />
+                <p className="text-sm text-[var(--ios-warning)] leading-relaxed">
+                  请务必正确填写您的 <strong>TRC20-USDT</strong> 钱包地址。<br/>如因地址填写错误导致资金丢失，平台概不负责。
+                </p>
+              </div>
+              <div>
+                <div className="flex justify-between items-center mb-2">
+                  <label className="block text-sm font-bold text-[var(--ios-text-primary)]">提现金额 (USDT)</label>
+                  <span className="text-xs text-red-500 font-bold bg-red-500/10 px-2 py-1 rounded-lg border border-red-500/20 flex items-center gap-1">
+                    <AlertCircle size={12} />最低提现: 300 USDT
+                  </span>
+                </div>
+                <div className="relative">
+                  <input type="number" value={withdrawAmount} onChange={(e) => setWithdrawAmount(e.target.value)} placeholder={`当前余额: ${(parseFloat(user.balance) || 0).toFixed(2)}`} min={usdtConfig?.minWithdrawal || 100} step="0.01" className="ios-input !pl-4 !pr-24 font-mono text-lg h-12" required />
+                  <button type="button" onClick={() => setWithdrawAmount((user.balance || 0).toString())} className="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-bold text-[var(--ios-accent)] bg-[var(--ios-accent)]/10 px-3 py-1.5 rounded-lg hover:bg-[var(--ios-accent)]/20 transition-colors">全部提现</button>
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-[var(--ios-text-primary)] mb-2">TRC20 提现地址<span className="text-xs font-normal text-[var(--ios-text-secondary)] ml-2 opacity-80">(请务必确认网络为 TRC20)</span></label>
+                <input type="text" value={withdrawAddress} onChange={(e) => setWithdrawAddress(e.target.value)} placeholder="请粘贴您的 USDT-TRC20 钱包地址" className="ios-input font-mono text-base h-12" required />
+              </div>
+              <div className="pt-2">
+                <button type="submit" disabled={isSubmittingWithdraw || (parseFloat(user.balance) || 0) <= 0} className="ios-btn ios-btn-primary w-full py-3 shadow-lg flex items-center justify-center gap-2">
+                  {isSubmittingWithdraw ? (<><Loader2 size={18} className="animate-spin" />提交中...</>) : (<><CheckCircle size={18} />确认提现</>)}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       <Footer />
     </PageContainer>

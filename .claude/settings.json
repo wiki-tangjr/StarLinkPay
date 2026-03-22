@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -s http://localhost:3000/api/config)",
+      "Bash(curl -s http://localhost:3000/api/config/site_footer_config)",
+      "Bash(netstat -tuln)",
+      "Bash(curl -s http://localhost:3000/api/categories)",
+      "Bash(curl -v http://localhost:3000/api/categories)",
+      "Bash(node -c server/index.js)"
+    ]
+  }
+}

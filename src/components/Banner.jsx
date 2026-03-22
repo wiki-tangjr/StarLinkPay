@@ -117,7 +117,7 @@ const Banner = () => {
         <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20"></div>
       </div>
 
-      <div className="container mx-auto px-4 relative z-10 flex flex-col lg:flex-row items-center justify-between">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-8 relative z-10 flex flex-col lg:flex-row items-center justify-between">
         
         {/* Left Content */}
         <div className="w-full lg:w-1/2 text-center lg:text-left mb-12 lg:mb-0">

@@ -451,7 +451,7 @@ const PaymentPage = () => {
     <PageContainer className="text-[var(--glass-text-primary)] font-sans flex flex-col">
       <Navbar />
       
-      <div className="flex-grow container mx-auto px-4 py-8 mt-20 max-w-6xl">
+      <div className="flex-grow w-full max-w-6xl mx-auto px-4 sm:px-6 md:px-8 py-8 mt-20">
         
         {/* Header */}
         <div className="mb-8">

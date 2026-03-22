@@ -93,15 +93,27 @@ const ReferralSystem = () => {
   }, [user]);
 
   const handleCopy = (text) => {
-    navigator.clipboard.writeText(text);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {
+        const el = document.createElement('textarea');
+        el.value = text;
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand('copy');
+        document.body.removeChild(el);
+      });
+    } else {
+      const el = document.createElement('textarea');
+      el.value = text;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+    }
     toast.success('复制成功！');
   };
 
   const openWithdrawModal = () => {
-    if (stats.availableBalance <= 0) {
-      toast.error('暂无可用余额');
-      return;
-    }
     setWithdrawAmount(''); // Reset amount on open
     setWithdrawAddress(''); // Reset address on open
     setIsWithdrawModalOpen(true);
@@ -238,8 +250,8 @@ const ReferralSystem = () => {
 
       {/* 提现弹窗 */}
       {isWithdrawModalOpen && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-md z-50 flex items-center justify-center p-4" onMouseDown={(e) => e.target === e.currentTarget && setIsWithdrawModalOpen(false)}>
-          <div className="ios-glass-card w-full max-w-md p-6 shadow-2xl animate-fade-in" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-md z-[200] flex items-center justify-center p-4" onMouseDown={(e) => e.target === e.currentTarget && setIsWithdrawModalOpen(false)}>
+          <div className="bg-white border border-gray-100 rounded-2xl w-full max-w-md p-6 shadow-2xl animate-fade-in" onClick={(e) => e.stopPropagation()}>
             <h3 className="text-xl font-bold text-[var(--ios-text-primary)] mb-4">提现到 USDT 地址</h3>
             
             <div className="mb-4 p-3 bg-red-500/10 border border-red-500/20 rounded-xl flex items-start gap-3">

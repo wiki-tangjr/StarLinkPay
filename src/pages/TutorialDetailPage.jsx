@@ -59,7 +59,7 @@ const TutorialDetailPage = () => {
             <Navbar />
 
             <main className="flex-grow pt-24 pb-12 px-4">
-                <div className="container mx-auto max-w-5xl">
+                <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 md:px-8">
                     {/* Breadcrumb */}
                     <div className="mb-8 flex items-center gap-2 text-sm text-[var(--glass-text-secondary)]">
                         <Link to="/" className="hover:text-blue-400 transition-colors">首页</Link>

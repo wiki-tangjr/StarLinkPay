@@ -8,7 +8,7 @@ const Footer = () => {
 
   return (
     <footer className="bg-transparent text-[var(--glass-text-secondary)] py-12 md:py-16 border-t border-[var(--glass-border-inner)]">
-      <div className="container mx-auto px-4">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
         <div className="flex flex-col lg:flex-row justify-between items-center lg:items-start mb-12">
           
           <div className="mb-8 lg:mb-0 text-center lg:text-left">

@@ -632,7 +632,6 @@ const AdminDashboard = () => {
   const [editingCategory, setEditingCategory] = useState(null);
   const [showAddCategory, setShowAddCategory] = useState(false);
   const [newCategory, setNewCategory] = useState({ name: '', sortOrder: 1, images: [] });
-  const [isUploading, setIsUploading] = useState(false);
 
   // User Management State
 
@@ -938,7 +937,8 @@ const AdminDashboard = () => {
           usdtPrice: parseInt(productToSave.usdtPrice) || 0,
           originalPrice: productToSave.originalPrice ? parseInt(productToSave.originalPrice) : null,
           amount: productToSave.amount ? parseInt(productToSave.amount) : 1,
-          categoryId: productToSave.categoryId ? parseInt(productToSave.categoryId) : null
+          categoryId: productToSave.categoryId ? parseInt(productToSave.categoryId) : null,
+          images: productToSave.images && Array.isArray(productToSave.images) ? JSON.stringify(productToSave.images) : null
         };
         await updateProduct(editingProduct.id, dataToSend);
         logAdminAction('update', 'product', `更新了商品 ${productToSave.name} (ID: ${editingProduct.id})`);
@@ -957,7 +957,8 @@ const AdminDashboard = () => {
           usdtPrice: parseInt(productToSave.usdtPrice) || 0,
           originalPrice: productToSave.originalPrice ? parseInt(productToSave.originalPrice) : null,
           amount: productToSave.amount ? parseInt(productToSave.amount) : 1,
-          categoryId: productToSave.categoryId ? parseInt(productToSave.categoryId) : null
+          categoryId: productToSave.categoryId ? parseInt(productToSave.categoryId) : null,
+          images: productToSave.images && Array.isArray(productToSave.images) ? JSON.stringify(productToSave.images) : null
         };
         await addProduct(dataToSend);
         logAdminAction('create', 'product', `创建了新商品 ${productToSave.name}`);
@@ -968,7 +969,8 @@ const AdminDashboard = () => {
         });
         toast.success('商品添加成功');
       } catch (error) {
-        toast.error('商品添加失败');
+        console.error('[PRODUCT] Add error:', error);
+        toast.error('商品添加失败: ' + error.message);
       }
     }
   };
@@ -1237,51 +1239,6 @@ const AdminDashboard = () => {
       return [];
   };
 
-  const handleProductImageUpload = async (e, isEditing) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    setIsUploading(true);
-    const formData = new FormData();
-    formData.append('image', file);
-    formData.append('uploadType', 'product');
-
-    try {
-        const res = await fetch('/api/upload', {
-            method: 'POST',
-            body: formData
-        });
-        const data = await res.json();
-
-        if (data.url) {
-            console.log('[UPLOAD] Product image uploaded:', data.url);
-            if (isEditing) {
-                const updatedImages = [...(editingProduct?.images || []), data.url];
-                setEditingProduct(prev => ({ ...prev, images: updatedImages }));
-            } else {
-                const updatedImages = [...(newProduct?.images || []), data.url];
-                setNewProduct(prev => ({ ...prev, images: updatedImages }));
-            }
-            toast.success('图片上传成功');
-        } else {
-            throw new Error('Upload failed');
-        }
-    } catch (error) {
-        console.error("Product image upload failed", error);
-        toast.error("图片上传失败，请重试");
-    } finally {
-        setIsUploading(false);
-        e.target.value = '';
-    }
-  };
-
-  const handleRemoveProductImage = (index, isEditing) => {
-      if (isEditing) {
-          setEditingProduct(prev => ({ ...prev, images: (prev.images || []).filter((_, i) => i !== index) }));
-      } else {
-          setNewProduct(prev => ({ ...prev, images: (prev.images || []).filter((_, i) => i !== index) }));
-      }
-  };
 
   // --- Components ---
   // SidebarItem has been moved to top-level
@@ -1291,8 +1248,8 @@ const AdminDashboard = () => {
   return (
     <div className={`min-h-screen font-sans flex ${highContrastMode ? 'high-contrast-mode' : ''}`}>
       {/* Sidebar */}
-      <aside className={`fixed inset-y-0 left-0 z-50 w-64 glass border-l-0 border-y-0 border-r border-[var(--glass-border-outer)] transform transition-transform duration-300 md:translate-x-0 ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'} shadow-[var(--glass-shadow-lg)] rounded-none`}>
-        <div className="p-6 border-b border-[var(--glass-border-outer)] flex items-center justify-between">
+      <aside className={`fixed inset-y-0 left-0 z-50 w-64 glass border-l-0 border-y-0 border-r border-[var(--glass-border-outer)] transform transition-transform duration-300 md:translate-x-0 ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'} shadow-[var(--glass-shadow-lg)] rounded-none flex flex-col`}>
+        <div className="p-6 border-b border-[var(--glass-border-outer)] flex items-center justify-between flex-shrink-0">
           <div className="flex items-center space-x-3">
             <div className="w-8 h-8 bg-gradient-to-tr from-blue-500 to-blue-500 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/30 text-white">
               <Settings className="w-5 h-5" />
@@ -1303,8 +1260,8 @@ const AdminDashboard = () => {
             <X size={20} />
           </button>
         </div>
-        
-        <nav className="p-4 space-y-2 overflow-y-auto h-[calc(100vh-140px)] custom-scrollbar">
+
+        <nav className="p-4 space-y-2 overflow-y-auto flex-1 custom-scrollbar">
           <SidebarItem id="overview" icon={Gauge} label="仪表盘" activeTab={activeTab} setActiveTab={setActiveTab} setIsMobileMenuOpen={setIsMobileMenuOpen} />
           <SidebarItem id="queue-management" icon={Clock} label="排单中心" activeTab={activeTab} setActiveTab={setActiveTab} setIsMobileMenuOpen={setIsMobileMenuOpen} />
           <SidebarItem id="fish-activity" icon={Activity} label="鱼儿活动" activeTab={activeTab} setActiveTab={setActiveTab} setIsMobileMenuOpen={setIsMobileMenuOpen} />
@@ -1385,7 +1342,7 @@ const AdminDashboard = () => {
           />
         </nav>
 
-        <div className="absolute bottom-0 left-0 w-full p-4 border-t border-[var(--glass-border-outer)] glass border-x-0 border-b-0 rounded-none space-y-3">
+        <div className="flex-shrink-0 w-full p-4 border-t border-[var(--glass-border-outer)] glass border-x-0 border-b-0 rounded-none space-y-3">
           {/* Admin Profile Card */}
           {admin && (
             <div className="flex items-center gap-3 p-3 rounded-lg bg-[var(--glass-border-outer)]/30 border border-[var(--glass-border-outer)]">
@@ -3142,49 +3099,6 @@ const AdminDashboard = () => {
                       className="glass-input"
                     />
                   </div>
-
-                  <div className="md:col-span-2">
-                    <label className="block text-xs text-[var(--glass-text-secondary)] mb-2">商品图片</label>
-                    <div className="space-y-3">
-                      {/* Image Upload Area */}
-                      <div className="relative border-2 border-dashed border-[var(--glass-border-outer)] rounded-xl p-6 text-center hover:border-blue-500/50 transition-colors cursor-pointer group">
-                        <input 
-                          type="file" 
-                          accept="image/*" 
-                          onChange={(e) => handleProductImageUpload(e, !!editingProduct)}
-                          className="absolute inset-0 opacity-0 cursor-pointer"
-                          disabled={isUploading}
-                        />
-                        <div className="flex flex-col items-center gap-2">
-                          <ImageIcon size={24} className="text-[var(--glass-text-tertiary)] group-hover:text-blue-500 transition-colors" />
-                          <p className="text-xs text-[var(--glass-text-secondary)]">
-                            {isUploading ? '上传中...' : '点击或拖拽上传图片'}
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Image Preview */}
-                      {(editingProduct?.images && editingProduct.images.length > 0) || (newProduct?.images && newProduct.images.length > 0) ? (
-                        <div className="grid grid-cols-3 gap-2">
-                          {(editingProduct?.images || newProduct?.images || []).map((img, idx) => (
-                            <div key={idx} className="relative group">
-                              <img src={img} alt={`Product ${idx}`} className="w-full h-24 object-cover rounded-lg border border-[var(--glass-border-outer)]" />
-                              <button
-                                type="button"
-                                onClick={() => handleRemoveProductImage(idx, !!editingProduct)}
-                                className="absolute top-1 right-1 bg-red-500 text-white p-1 rounded opacity-0 group-hover:opacity-100 transition-opacity"
-                              >
-                                <X size={14} />
-                              </button>
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <p className="text-xs text-[var(--glass-text-tertiary)] text-center py-2">暂无图片</p>
-                      )}
-                    </div>
-                  </div>
-
 
                </div>
 

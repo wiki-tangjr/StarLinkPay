@@ -134,7 +134,7 @@ const Comments = () => {
       <div className="absolute -top-20 -right-20 w-64 h-64 md:w-96 md:h-96 bg-blue-600/10 rounded-full blur-[80px] md:blur-[100px]"></div>
       <div className="absolute -bottom-20 -left-20 w-64 h-64 md:w-96 md:h-96 bg-blue-500/10 rounded-full blur-[80px] md:blur-[100px]"></div>
 
-      <div className="container mx-auto px-4 relative z-10">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-8 relative z-10">
         <div className="text-center mb-12">
           <span className="text-blue-400 text-xs md:text-sm font-bold tracking-widest uppercase mb-2 block">Testimonials</span>
           <h2 className="text-2xl md:text-3xl lg:text-4xl font-black text-[var(--glass-text-primary)] mb-4">用户真实评价</h2>

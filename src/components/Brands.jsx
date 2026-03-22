@@ -14,7 +14,7 @@ const Brands = () => {
 
   return (
     <div className="glass py-12 md:py-16 rounded-none border-x-0 border-b-0">
-      <div className="container mx-auto px-4 text-center">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-8 text-center">
         <h2 className="text-xs md:text-sm font-bold text-[var(--glass-text-secondary)] uppercase tracking-widest mb-8 md:mb-10">合作伙伴 & 支付方式</h2>
         <div className="flex flex-wrap justify-center items-center gap-8 md:gap-16 opacity-50 hover:opacity-100 transition-opacity duration-500">
           {brands.map((brand, index) => (

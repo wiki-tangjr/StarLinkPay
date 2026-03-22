@@ -38,7 +38,7 @@ const FAQ = () => {
 
   return (
     <div className="py-16 md:py-24 relative" id="faq">
-      <div className="container mx-auto px-4 max-w-4xl">
+      <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 md:px-8">
         <div className="text-center mb-12 md:mb-16">
           <span className="text-blue-400 text-xs md:text-sm font-bold tracking-widest uppercase mb-2 block">FAQ</span>
           <h2 className="text-2xl md:text-3xl lg:text-4xl font-black text-[var(--glass-text-primary)] mb-4">常见问题解答</h2>

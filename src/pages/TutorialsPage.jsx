@@ -13,7 +13,7 @@ const TutorialsPage = () => {
             <Navbar />
             
             <main className="flex-grow pt-24 pb-12 px-4">
-                <div className="container mx-auto max-w-6xl">
+                <div className="w-full max-w-6xl mx-auto sm:px-6 md:px-8">
                     {/* Header */}
                     <div className="text-center mb-16">
                         <h1 className="text-4xl md:text-5xl font-black text-[var(--glass-text-primary)] mb-4 tracking-tight">
@@ -31,7 +31,7 @@ const TutorialsPage = () => {
                                 <div className="w-1 h-6 bg-blue-500 rounded-full"></div>
                                 <h2 className="text-2xl font-bold text-[var(--glass-text-primary)]">精选教程</h2>
                             </div>
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
                                 {tutorials.filter(t => t.isFeatured).slice(0, 3).map(tutorial => (
                                     <Link to={`/tutorial/${tutorial.id}`} key={tutorial.id} className="group relative block h-full">
                                         <div className="glass-panel p-0 rounded-2xl overflow-hidden border border-[var(--glass-border-outer)] h-full hover:border-blue-500/50 hover:shadow-lg hover:shadow-blue-500/10 transition-all duration-300 transform hover:-translate-y-1 flex flex-col">
@@ -55,7 +55,7 @@ const TutorialsPage = () => {
                                                     精选推荐
                                                 </div>
                                             </div>
-                                            <div className="p-6 flex flex-col flex-grow">
+                                            <div className="p-4 md:p-6 flex flex-col flex-grow">
                                                 <h3 className="text-xl font-bold text-[var(--glass-text-primary)] mb-2 group-hover:text-blue-400 transition-colors line-clamp-1">{tutorial.title}</h3>
                                                 <p className="text-[var(--glass-text-secondary)] text-sm line-clamp-2 mb-4 h-10">{tutorial.description}</p>
                                                 <div className="flex items-center justify-between mt-auto pt-4 border-t border-[var(--glass-border-inner)]">
@@ -84,7 +84,7 @@ const TutorialsPage = () => {
                             {/* Optional: Filter buttons could go here */}
                         </div>
                         
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6 lg:gap-8">
                             {tutorials.map(tutorial => (
                                 <Link to={`/tutorial/${tutorial.id}`} key={tutorial.id} className="group h-full">
                                     <div className="glass-panel p-0 rounded-2xl border border-[var(--glass-border-outer)] bg-[var(--glass-bg-color)]/30 hover:bg-[var(--glass-bg-color)]/50 transition-all duration-500 flex flex-col h-full hover:border-blue-500/30 hover:shadow-2xl hover:shadow-blue-500/10 hover:-translate-y-2 overflow-hidden">

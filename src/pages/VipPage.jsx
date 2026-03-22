@@ -231,7 +231,7 @@ const VipPage = () => {
     <PageContainer className="text-[var(--glass-text-primary)] font-sans">
       <Navbar />
       
-      <div className="container mx-auto px-4 py-8 mt-20">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-8 mt-20">
         
         {/* Header */}
         <div className="text-center mb-12 relative">
