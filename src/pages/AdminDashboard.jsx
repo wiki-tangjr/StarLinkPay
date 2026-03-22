@@ -938,7 +938,8 @@ const AdminDashboard = () => {
           usdtPrice: parseInt(productToSave.usdtPrice) || 0,
           originalPrice: productToSave.originalPrice ? parseInt(productToSave.originalPrice) : null,
           amount: productToSave.amount ? parseInt(productToSave.amount) : 1,
-          categoryId: productToSave.categoryId ? parseInt(productToSave.categoryId) : null
+          categoryId: productToSave.categoryId ? parseInt(productToSave.categoryId) : null,
+          images: productToSave.images && Array.isArray(productToSave.images) ? JSON.stringify(productToSave.images) : null
         };
         await updateProduct(editingProduct.id, dataToSend);
         logAdminAction('update', 'product', `更新了商品 ${productToSave.name} (ID: ${editingProduct.id})`);
@@ -957,7 +958,8 @@ const AdminDashboard = () => {
           usdtPrice: parseInt(productToSave.usdtPrice) || 0,
           originalPrice: productToSave.originalPrice ? parseInt(productToSave.originalPrice) : null,
           amount: productToSave.amount ? parseInt(productToSave.amount) : 1,
-          categoryId: productToSave.categoryId ? parseInt(productToSave.categoryId) : null
+          categoryId: productToSave.categoryId ? parseInt(productToSave.categoryId) : null,
+          images: productToSave.images && Array.isArray(productToSave.images) ? JSON.stringify(productToSave.images) : null
         };
         await addProduct(dataToSend);
         logAdminAction('create', 'product', `创建了新商品 ${productToSave.name}`);
@@ -968,7 +970,8 @@ const AdminDashboard = () => {
         });
         toast.success('商品添加成功');
       } catch (error) {
-        toast.error('商品添加失败');
+        console.error('[PRODUCT] Add error:', error);
+        toast.error('商品添加失败: ' + error.message);
       }
     }
   };
@@ -1291,8 +1294,8 @@ const AdminDashboard = () => {
   return (
     <div className={`min-h-screen font-sans flex ${highContrastMode ? 'high-contrast-mode' : ''}`}>
       {/* Sidebar */}
-      <aside className={`fixed inset-y-0 left-0 z-50 w-64 glass border-l-0 border-y-0 border-r border-[var(--glass-border-outer)] transform transition-transform duration-300 md:translate-x-0 ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'} shadow-[var(--glass-shadow-lg)] rounded-none`}>
-        <div className="p-6 border-b border-[var(--glass-border-outer)] flex items-center justify-between">
+      <aside className={`fixed inset-y-0 left-0 z-50 w-64 glass border-l-0 border-y-0 border-r border-[var(--glass-border-outer)] transform transition-transform duration-300 md:translate-x-0 ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'} shadow-[var(--glass-shadow-lg)] rounded-none flex flex-col`}>
+        <div className="p-6 border-b border-[var(--glass-border-outer)] flex items-center justify-between flex-shrink-0">
           <div className="flex items-center space-x-3">
             <div className="w-8 h-8 bg-gradient-to-tr from-blue-500 to-blue-500 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/30 text-white">
               <Settings className="w-5 h-5" />
@@ -1303,8 +1306,8 @@ const AdminDashboard = () => {
             <X size={20} />
           </button>
         </div>
-        
-        <nav className="p-4 space-y-2 overflow-y-auto h-[calc(100vh-140px)] custom-scrollbar">
+
+        <nav className="p-4 space-y-2 overflow-y-auto flex-1 custom-scrollbar">
           <SidebarItem id="overview" icon={Gauge} label="仪表盘" activeTab={activeTab} setActiveTab={setActiveTab} setIsMobileMenuOpen={setIsMobileMenuOpen} />
           <SidebarItem id="queue-management" icon={Clock} label="排单中心" activeTab={activeTab} setActiveTab={setActiveTab} setIsMobileMenuOpen={setIsMobileMenuOpen} />
           <SidebarItem id="fish-activity" icon={Activity} label="鱼儿活动" activeTab={activeTab} setActiveTab={setActiveTab} setIsMobileMenuOpen={setIsMobileMenuOpen} />
@@ -1385,7 +1388,7 @@ const AdminDashboard = () => {
           />
         </nav>
 
-        <div className="absolute bottom-0 left-0 w-full p-4 border-t border-[var(--glass-border-outer)] glass border-x-0 border-b-0 rounded-none space-y-3">
+        <div className="flex-shrink-0 w-full p-4 border-t border-[var(--glass-border-outer)] glass border-x-0 border-b-0 rounded-none space-y-3">
           {/* Admin Profile Card */}
           {admin && (
             <div className="flex items-center gap-3 p-3 rounded-lg bg-[var(--glass-border-outer)]/30 border border-[var(--glass-border-outer)]">

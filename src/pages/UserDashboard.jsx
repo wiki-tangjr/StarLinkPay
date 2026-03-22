@@ -331,52 +331,41 @@ const UserDashboard = () => {
       setIsSubmittingWithdraw(true);
 
       try {
-          // 1. Create Withdrawal Record
-          const withdrawals = JSON.parse(localStorage.getItem('site_withdrawals_db') || '[]');
-          const newWithdrawal = {
-              id: Date.now(),
-              userId: user.id,
-              username: user.username,
-              amount: amount,
-              status: 'pending',
-              method: 'USDT',
-              address: withdrawAddress,
-              type: 'user', // Distinguish from agent
-              createdAt: new Date().toISOString()
-          };
-          withdrawals.unshift(newWithdrawal);
-          localStorage.setItem('site_withdrawals_db', JSON.stringify(withdrawals));
-
-          // 2. Update User Balance (Deduct Balance, Add to Frozen)
-          // We need to read fresh DB to avoid conflicts
-          const usersDb = JSON.parse(localStorage.getItem('site_users_db') || '[]');
-          const userIndex = usersDb.findIndex(u => u.id === user.id);
-          
-          if (userIndex !== -1) {
-              const currentUser = usersDb[userIndex];
-              currentUser.balance = parseFloat((currentUser.balance - amount).toFixed(2));
-              
-              // Safe add to frozen
-              const currentFrozen = parseFloat(currentUser.frozenBalance || 0);
-              currentUser.frozenBalance = parseFloat((currentFrozen + amount).toFixed(2));
-              
-              usersDb[userIndex] = currentUser;
-              localStorage.setItem('site_users_db', JSON.stringify(usersDb));
-              
-              // Update Session
-              await updateProfile({ 
-                  balance: currentUser.balance,
-                  frozenBalance: currentUser.frozenBalance
-              });
+          // 获取认证令牌
+          const token = getCookie('site_auth_token');
+          if (!token) {
+              throw new Error('未登录');
           }
+
+          // 发送到后端
+          const res = await fetch('/api/withdraw', {
+              method: 'POST',
+              headers: {
+                  'Content-Type': 'application/json',
+                  'Authorization': `Bearer ${token}`
+              },
+              body: JSON.stringify({
+                  amount: amount,
+                  address: withdrawAddress,
+                  network: 'TRC20'
+              })
+          });
+
+          if (!res.ok) {
+              const error = await res.json();
+              throw new Error(error.error || 'Failed to submit withdrawal');
+          }
+
+          const withdrawal = await res.json();
+          console.log('[WITHDRAW] Withdrawal created:', withdrawal);
 
           toast.success('提现申请已提交，请等待管理员审核');
           setIsWithdrawModalOpen(false);
           setWithdrawAmount('');
           setWithdrawAddress('');
-          
-          // Force reload to update UI
-          window.dispatchEvent(new Event('storage'));
+
+          // 刷新用户信息
+          await loadUserProfile();
 
       } catch (error) {
           console.error("Withdrawal error", error);

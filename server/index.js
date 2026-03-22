@@ -279,7 +279,7 @@ const upload = multer({
 });
 
 const app = express();
-const PORT = 3000;
+const PORT = 8000;
 
 app.use(cors());
 app.use(bodyParser.json({ limit: '50mb', strict: false }));
@@ -291,6 +291,11 @@ app.use((req, res, next) => {
         res.setHeader('Content-Type', 'application/json; charset=utf-8');
     }
     next();
+});
+
+// Health check endpoint
+app.get('/health', (req, res) => {
+    res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
 // POST /api/upload
@@ -638,7 +643,7 @@ app.post('/api/orders', authenticateToken, async (req, res) => {
             // --- RECHARGE ORDER ---
             const newOrderId = `R${timestamp}`;
             const order = await RechargeOrder.create({
-                id: newOrderId,
+                id: String(newOrderId),
                 userId,
                 amount: finalAmount,
                 status: 'pending',
@@ -664,8 +669,9 @@ app.post('/api/orders', authenticateToken, async (req, res) => {
             }
 
             const newOrderId = `C${timestamp}`;
+            console.log('[POST /api/orders] Creating order with id:', newOrderId, 'type:', typeof newOrderId);
             const order = await Order.create({
-                id: newOrderId,
+                id: String(newOrderId),
                 userId,
                 productId: (!productId || isNaN(parseInt(productId))) ? null : parseInt(productId),
                 productName: finalProductName,
@@ -1157,11 +1163,14 @@ app.post('/api/auth/register', async (req, res) => {
 app.get('/api/products', async (req, res) => { res.json(await Product.findAll()); });
 app.post('/api/products', async (req, res) => {
     try {
+        console.log('[POST] Creating product with data:', JSON.stringify(req.body, null, 2));
         const product = await Product.create(req.body);
+        console.log('[POST] Product created successfully:', product.id);
         res.json(product);
     } catch (error) {
-        console.error('Create product error:', error);
-        res.status(500).json({ error: 'Failed to create product' });
+        console.error('Create product error:', error.message);
+        console.error('Stack:', error.stack);
+        res.status(500).json({ error: 'Failed to create product: ' + error.message });
     }
 });
 app.put('/api/products/:id', async (req, res) => {
@@ -1216,6 +1225,95 @@ app.delete('/api/products/:id', async (req, res) => {
         res.status(500).json({ error: 'Failed to delete product' });
     }
 });
+
+// ===== Withdraw APIs =====
+app.get('/api/withdraw', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+        console.log('[GET] Fetching withdrawals');
+        const withdrawals = await Withdraw.findAll({
+            include: [{
+                model: User,
+                attributes: ['id', 'username', 'avatar']
+            }],
+            order: [['id', 'DESC']]
+        });
+        res.json(withdrawals);
+    } catch (error) {
+        console.error('Get withdrawals error:', error.message);
+        res.status(500).json({ error: 'Failed to get withdrawals: ' + error.message });
+    }
+});
+
+app.post('/api/withdraw', authenticateToken, async (req, res) => {
+    try {
+        const { amount, address, network } = req.body;
+
+        console.log('[POST] Creating withdrawal:', { userId: req.user.id, amount, address });
+
+        // 验证必填字段
+        if (!amount || !address) {
+            return res.status(400).json({ error: 'Missing required fields: amount, address' });
+        }
+
+        // 验证金额
+        const numAmount = parseFloat(amount);
+        if (isNaN(numAmount) || numAmount <= 0) {
+            return res.status(400).json({ error: 'Invalid amount' });
+        }
+
+        // 检查用户余额
+        const user = await User.findByPk(req.user.id);
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+
+        if (parseFloat(user.balance) < numAmount) {
+            return res.status(400).json({ error: 'Insufficient balance' });
+        }
+
+        // 创建提现记录
+        const withdrawal = await Withdraw.create({
+            userId: req.user.id,
+            amount: numAmount,
+            address: address,
+            network: network || 'TRC20',
+            status: 'pending'
+        });
+
+        // 更新用户余额
+        user.balance = parseFloat(user.balance) - numAmount;
+        await user.save();
+
+        console.log('[POST] Withdrawal created:', withdrawal.id);
+        res.json(withdrawal);
+    } catch (error) {
+        console.error('Create withdrawal error:', error.message);
+        res.status(500).json({ error: 'Failed to create withdrawal: ' + error.message });
+    }
+});
+
+app.put('/api/withdraw/:id', authenticateToken, requireAdmin, async (req, res) => {
+    try {
+        const { status } = req.body;
+
+        console.log('[PUT] Updating withdrawal:', { id: req.params.id, status });
+
+        const withdrawal = await Withdraw.findByPk(req.params.id);
+        if (!withdrawal) {
+            return res.status(404).json({ error: 'Withdrawal not found' });
+        }
+
+        withdrawal.status = status;
+        await withdrawal.save();
+
+        console.log('[PUT] Withdrawal updated:', withdrawal.id);
+        res.json(withdrawal);
+    } catch (error) {
+        console.error('Update withdrawal error:', error.message);
+        res.status(500).json({ error: 'Failed to update withdrawal: ' + error.message });
+    }
+});
+
 app.get('/api/categories', async (req, res) => {
     try {
         const categories = await Category.findAll({
@@ -2041,6 +2139,30 @@ const startServer = async () => {
             
             await sequelize.query('SET FOREIGN_KEY_CHECKS = 1;');
             console.log('Database synced successfully.');
+
+            // Fix: Ensure orders and rechargeorders id columns are VARCHAR, not INTEGER
+            try {
+                console.log('[DB FIX] Checking and fixing id column types...');
+                await sequelize.query('ALTER TABLE orders MODIFY COLUMN id VARCHAR(255) NOT NULL;');
+                console.log('[DB FIX] Fixed orders.id column type');
+            } catch (e) {
+                if (e.message.includes('Syntax error') || e.message.includes('already')) {
+                    console.log('[DB FIX] orders.id column already correct');
+                } else {
+                    console.warn('[DB FIX] Could not fix orders.id:', e.message);
+                }
+            }
+
+            try {
+                await sequelize.query('ALTER TABLE rechargeorders MODIFY COLUMN id VARCHAR(255) NOT NULL;');
+                console.log('[DB FIX] Fixed rechargeorders.id column type');
+            } catch (e) {
+                if (e.message.includes('Syntax error') || e.message.includes('already')) {
+                    console.log('[DB FIX] rechargeorders.id column already correct');
+                } else {
+                    console.warn('[DB FIX] Could not fix rechargeorders.id:', e.message);
+                }
+            }
         } catch (e) {
             console.error('Sync check failed:', e.message);
         }
@@ -2218,7 +2340,20 @@ app.use((req, res, next) => {
     res.sendFile(path.join(__dirname, '../dist/index.html'));
 });
 
-app.listen(PORT, '0.0.0.0', async () => {
-    console.log(`Server running on port ${PORT}`);
-    startServer();
+const server = app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server running on http://0.0.0.0:${PORT}`);
+});
+
+// Add error handler for server
+server.on('error', (err) => {
+    console.error('Server error:', err);
+    process.exit(1);
+});
+
+// Initialize server after listening
+startServer().catch(err => {
+    console.error('Fatal startup error:', err.message);
+    console.error('Stack:', err.stack);
+    // Don't exit - let server continue running even if startup fails
+    console.error('Server will continue running despite startup error');
 });

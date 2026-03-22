@@ -49,10 +49,10 @@ const Navbar = () => {
 
   return (
     <nav className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${scrolled || !isHome ? 'glass rounded-none border-b border-[var(--glass-border-inner)]' : 'bg-transparent border-transparent'}`}>
-      <div className="container mx-auto px-4 h-16 md:h-20 flex justify-between items-center">
+      <div className="container mx-auto px-4 h-16 flex justify-between items-center">
         {/* Logo */}
         <Link to="/" className="flex items-center space-x-2 z-50 group">
-          <div className="text-2xl md:text-3xl font-black flex items-center tracking-tighter relative">
+          <div className="text-xl md:text-2xl font-bold flex items-center tracking-tighter relative">
             <div className="absolute -inset-1 bg-[var(--glass-accent)]/20 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--glass-accent)] to-blue-600 relative z-10">{footerConfig?.brandName1 || "StarLink"}</span>
             <span className="text-[var(--glass-text-primary)] ml-1 relative z-10">{footerConfig?.brandName2 || "Pay"}</span>
@@ -64,7 +64,7 @@ const Navbar = () => {
         </Link>
         
         {/* Desktop Navigation */}
-        <div className="hidden lg:flex items-center space-x-8 text-sm font-medium text-[var(--glass-text-secondary)]">
+        <div className="hidden lg:flex items-center space-x-8 text-[15px] font-medium text-[var(--glass-text-secondary)]">
           {navLinks.map((link) => (
             link.href.includes('#') ? (
               <a 
@@ -93,7 +93,7 @@ const Navbar = () => {
         <div className="hidden lg:flex items-center space-x-6">
           <div className="flex items-center space-x-1 cursor-pointer hover:text-[var(--glass-accent)] text-[var(--glass-text-secondary)] transition-colors group">
             <Globe size={18} className="group-hover:rotate-180 transition-transform duration-500" />
-            <span className="text-sm">中文</span>
+            <span className="text-[15px]">中文</span>
           </div>
           
           <div className="flex items-center space-x-3">
@@ -105,18 +105,18 @@ const Navbar = () => {
                     ) : (
                       <User size={16} />
                     )}
-                    <span className="font-medium max-w-[100px] truncate">{user.username}</span>
+                    <span className="font-medium text-[15px] max-w-[100px] truncate">{user.username}</span>
                   </Link>
                 {user.role === 'admin' && (
                   <Link to={`/${adminPath}`} target="_blank" className="glass-btn px-3 py-1.5 rounded-full hover:shadow-[0_0_10px_rgba(var(--glass-accent),0.2)] transition-all hover:scale-105 active:scale-95">
                     <Shield size={16} />
-                    <span className="font-medium">后台管理</span>
+                    <span className="font-medium text-[15px]">后台管理</span>
                   </Link>
                 )}
                 {user.role === 'agent' && (
                   <Link to={`/agent/${user.referralCode}`} target="_blank" className="glass-btn px-3 py-1.5 rounded-full hover:shadow-[0_0_10px_rgba(168,85,247,0.2)] transition-all hover:scale-105 active:scale-95">
                     <Shield size={16} />
-                    <span className="font-medium">代理后台</span>
+                    <span className="font-medium text-[15px]">代理后台</span>
                   </Link>
                 )}
                 <button 
@@ -127,17 +127,17 @@ const Navbar = () => {
                   className="flex items-center space-x-1 text-[var(--glass-text-secondary)] hover:text-red-400 transition-colors"
                 >
                   <LogOut size={18} />
-                  <span className="text-sm">退出</span>
+                  <span className="text-[15px]">退出</span>
                 </button>
               </div>
             ) : (
               <>
-                <Link to="/login" className="flex items-center space-x-1 px-4 py-2 text-sm font-medium text-[var(--glass-text-secondary)] hover:text-[var(--glass-text-primary)] transition-all hover:bg-white/5 rounded-lg border border-transparent hover:border-[var(--glass-border-inner)] hover:scale-105 active:scale-95">
+                <Link to="/login" className="flex items-center space-x-1 px-4 py-2 text-[15px] font-medium text-[var(--glass-text-secondary)] hover:text-[var(--glass-text-primary)] transition-all hover:bg-white/5 rounded-lg border border-transparent hover:border-[var(--glass-border-inner)] hover:scale-105 active:scale-95">
                   <User size={18} />
                   <span>登录</span>
                 </Link>
                 <Link to="/register" className="glass-btn glass-btn-primary px-6 py-2.5 rounded-full transition-all hover:scale-105 active:scale-95">
-                  <span className="relative flex items-center justify-center space-x-1 text-white text-sm font-bold">
+                  <span className="relative flex items-center justify-center space-x-1 text-white text-[14px] font-semibold">
                     <span>免费注册</span>
                     <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
                   </span>
@@ -193,7 +193,7 @@ const Navbar = () => {
                   <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-[var(--glass-text-primary)]/5 text-[var(--glass-text-secondary)] group-hover:text-[var(--glass-accent)] group-hover:scale-110 transition-all mr-3 border border-[var(--glass-border-inner)]">
                     <Icon size={16} />
                   </div>
-                  <span className="font-medium text-sm">{link.name}</span>
+                  <span className="font-medium text-[15px]">{link.name}</span>
                 </a>
               ) : (
                 <Link 
@@ -205,7 +205,7 @@ const Navbar = () => {
                   <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-[var(--glass-text-primary)]/5 text-[var(--glass-text-secondary)] group-hover:text-[var(--glass-accent)] group-hover:scale-110 transition-all mr-3 border border-[var(--glass-border-inner)]">
                     <Icon size={16} />
                   </div>
-                  <span className="font-medium text-sm">{link.name}</span>
+                  <span className="font-medium text-[15px]">{link.name}</span>
                 </Link>
               );
             })}
@@ -229,7 +229,7 @@ const Navbar = () => {
                         <User size={16} />
                       )}
                     </div>
-                    <span className="text-sm font-bold text-[var(--glass-text-primary)] truncate">{user.username}</span>
+                    <span className="text-[15px] font-bold text-[var(--glass-text-primary)] truncate">{user.username}</span>
                   </Link>
                   <button 
                     onClick={() => {
@@ -247,7 +247,7 @@ const Navbar = () => {
                     to={`/${adminPath}`} 
                     target="_blank"
                     onClick={() => setIsMenuOpen(false)} 
-                    className="flex items-center justify-center space-x-2 py-3 glass-btn rounded-full text-sm font-bold hover:scale-105 active:scale-95"
+                    className="flex items-center justify-center space-x-2 py-3 glass-btn rounded-full text-[15px] font-semibold hover:scale-105 active:scale-95"
                   >
                     <Shield size={16} />
                     <span>后台管理</span>
@@ -258,7 +258,7 @@ const Navbar = () => {
                     to={`/agent/${user.referralCode}`} 
                     target="_blank"
                     onClick={() => setIsMenuOpen(false)} 
-                    className="flex items-center justify-center space-x-2 py-3 glass-btn rounded-full text-sm font-bold hover:scale-105 active:scale-95"
+                    className="flex items-center justify-center space-x-2 py-3 glass-btn rounded-full text-[15px] font-semibold hover:scale-105 active:scale-95"
                   >
                     <Shield size={16} />
                     <span>代理后台</span>
@@ -270,14 +270,14 @@ const Navbar = () => {
                 <Link 
                   to="/login"
                   onClick={() => setIsMenuOpen(false)}
-                  className="flex items-center justify-center w-full py-2.5 rounded-full text-sm font-bold text-[var(--glass-text-secondary)] hover:text-[var(--glass-text-primary)] hover:bg-white/5 transition-all hover:scale-105 active:scale-95"
+                  className="flex items-center justify-center w-full py-2.5 rounded-full text-[15px] font-semibold text-[var(--glass-text-secondary)] hover:text-[var(--glass-text-primary)] hover:bg-white/5 transition-all hover:scale-105 active:scale-95"
                 >
                   <span>登录</span>
                 </Link>
                 <Link 
                   to="/register"
                   onClick={() => setIsMenuOpen(false)}
-                  className="glass-btn glass-btn-primary flex items-center justify-center w-full py-2.5 rounded-full text-sm font-bold transition-all hover:scale-105 active:scale-95"
+                  className="glass-btn glass-btn-primary flex items-center justify-center w-full py-2.5 rounded-full text-[15px] font-semibold transition-all hover:scale-105 active:scale-95"
                 >
                   <span>立即注册</span>
                 </Link>

@@ -200,7 +200,10 @@ export const ConfigProvider = ({ children }) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
       });
-      if (!res.ok) throw new Error('Failed to update product');
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.error || 'Failed to update product');
+      }
       let updated = await res.json();
 
       // 处理 images 字段，将 JSON 字符串转换为数组
@@ -227,7 +230,10 @@ export const ConfigProvider = ({ children }) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(product)
       });
-      if (!res.ok) throw new Error('Failed to add product');
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.error || 'Failed to add product');
+      }
       const newProduct = await res.json();
       setProducts(prev => [...prev, newProduct]);
       return newProduct;
@@ -240,7 +246,10 @@ export const ConfigProvider = ({ children }) => {
   const deleteProduct = useCallback(async (id) => {
     try {
       const res = await fetch(`/api/products/${id}`, { method: 'DELETE' });
-      if (!res.ok) throw new Error('Failed to delete product');
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.error || 'Failed to delete product');
+      }
       setProducts(prev => prev.filter(p => p.id !== id));
     } catch (error) {
       console.error('Delete product error:', error);
@@ -255,7 +264,10 @@ export const ConfigProvider = ({ children }) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
       });
-      if (!res.ok) throw new Error('Failed to update category');
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.error || 'Failed to update category');
+      }
       let updated = await res.json();
 
       // 处理 images 字段，将 JSON 字符串转换为数组
@@ -282,7 +294,10 @@ export const ConfigProvider = ({ children }) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(category)
       });
-      if (!res.ok) throw new Error('Failed to add category');
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.error || 'Failed to add category');
+      }
       const newCategory = await res.json();
       setCategories(prev => [...prev, newCategory]);
       return newCategory;
@@ -295,7 +310,10 @@ export const ConfigProvider = ({ children }) => {
   const deleteCategory = useCallback(async (id) => {
     try {
       const res = await fetch(`/api/categories/${id}`, { method: 'DELETE' });
-      if (!res.ok) throw new Error('Failed to delete category');
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.error || 'Failed to delete category');
+      }
       setCategories(prev => prev.filter(c => c.id !== id));
     } catch (error) {
       console.error('Delete category error:', error);
